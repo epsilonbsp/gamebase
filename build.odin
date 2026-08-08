@@ -1,5 +1,203 @@
 package main
 
-main :: proc() {
+import "core:fmt"
+import "core:os"
 
+import tool "packages/core/tool"
+
+DEFAULT_TARGET :: "sdl_gl"
+EXE_BASE :: "gamebase"
+
+BUILD_DIR_PATH :: "_build"
+BUILD_OUTPUT_DIR_PATH :: BUILD_DIR_PATH + "/output"
+BUILD_BIN_DIR_PATH :: BUILD_DIR_PATH + "/bin"
+BUILD_TEMP_DIR_PATH :: BUILD_DIR_PATH + "/temp"
+BUILD_VENDOR_DIR_PATH :: BUILD_DIR_PATH + "/vendor"
+
+ASSETS_DIR_PATH :: "assets"
+FONTS_DIR_PATH :: ASSETS_DIR_PATH + "/fonts"
+
+TARGET_DIR_PATH :: "target"
+
+SDL_VERSION :: "release-3.4.2"
+SDL_DIR_PATH :: BUILD_VENDOR_DIR_PATH + "/sdl"
+
+validate_target :: proc(target: string) -> bool {
+    switch target {
+    case "sdl_gl":
+        return true
+    }
+
+    return false
+}
+
+get_target_source_dir_path :: proc(target: string) -> string {
+    return tool.join_path(TARGET_DIR_PATH, target)
+}
+
+get_target_output_dir_path :: proc(target: string) -> string {
+    return tool.join_path(BUILD_OUTPUT_DIR_PATH, target)
+}
+
+get_target_exe_path :: proc (target: string, exe_base: string) -> string {
+    when ODIN_OS == .Windows {
+        exe_name := tool.join_filename(exe_base, "exe")
+    } else {
+        exe_name := exe_base
+    }
+
+    return tool.join_path(BUILD_OUTPUT_DIR_PATH, target, exe_name)
+}
+
+run_target :: proc(target: string, is_debug: bool = false) {
+    if !validate_target(target) {
+        fmt.printfln("ERROR: '%s' is not a valid target", target)
+
+        return
+    }
+
+    target_source_dir_path := get_target_source_dir_path(target)
+    target_exe_path := get_target_exe_path(target, EXE_BASE)
+
+    command: [dynamic]string
+    defer delete(command)
+
+    if is_debug {
+        append(&command,
+            "odin",
+            "run",
+            target_source_dir_path,
+            tool.odin_flag("out", target_exe_path),
+            tool.odin_flag("debug"),
+            tool.odin_flag_define("DEV_MODE", "true")
+        )
+    } else {
+        append(&command,
+            "odin",
+            "run",
+            target_source_dir_path,
+            tool.odin_flag("out", target_exe_path),
+        )
+
+        when ODIN_OS == .Windows {
+            append(&command, tool.odin_flag("subsystem", "windows"))
+        }
+    }
+
+    tool.run_command(..command[:])
+}
+
+build_target :: proc(target: string, is_debug: bool = false) {
+    if !validate_target(target) {
+        fmt.printfln("ERROR: '%s' is not a valid target", target)
+
+        return
+    }
+
+    target_source_dir_path := get_target_source_dir_path(target)
+    target_exe_path := get_target_exe_path(target, EXE_BASE)
+
+    command: [dynamic]string
+    defer delete(command)
+
+    if is_debug {
+        append(&command,
+            "odin",
+            "build",
+            target_source_dir_path,
+            tool.odin_flag("out", target_exe_path),
+            tool.odin_flag("debug"),
+            tool.odin_flag_define("DEV_MODE", "true")
+        )
+    } else {
+        append(&command,
+            "odin",
+            "build",
+            target_source_dir_path,
+            tool.odin_flag("out", target_exe_path),
+        )
+
+        when ODIN_OS == .Windows {
+            append(&command, tool.odin_flag("subsystem", "windows"))
+        }
+    }
+
+    tool.run_command(..command[:])
+}
+
+main :: proc() {
+    tool.init_cli()
+    defer tool.destroy_cli()
+
+    command := tool.get_cli_arg(0)
+
+    if command == "" {
+        fmt.println("ERROR: Command was not specfied")
+
+        return
+    }
+
+    target := tool.get_cli_option("target", DEFAULT_TARGET)
+
+    if validate_target(target) {
+        os.make_directory_all(get_target_output_dir_path(target))
+    }
+
+    switch command {
+    case "run":
+        run_target(target)
+    case "build":
+        build_target(target)
+
+    case "run-debug":
+        run_target(target, true)
+    case "build-debug":
+        build_target(target, true)
+
+    case "build-sdl":
+        if ODIN_OS != .Windows && ODIN_OS != .Linux {
+            fmt.println("ERROR: 'build-sdl' command is not supported on your OS")
+        }
+
+        if tool.build_sdl(SDL_DIR_PATH, SDL_VERSION) && ODIN_OS == .Windows {
+            tool.copy_sdl_lib_files(SDL_DIR_PATH, get_target_output_dir_path(target))
+        }
+    case "download-sdl":
+        if ODIN_OS != .Windows {
+            fmt.println("ERROR: 'download-sdl' command is not supported on your OS")
+
+            return
+        }
+
+        tool.download_sdl_lib_files(get_target_output_dir_path(target))
+
+    case "generate-font":
+        if ODIN_OS != .Windows {
+            fmt.println("ERROR: 'generate-font' command is not supported on your OS")
+
+            return
+        }
+
+        ttf_url := tool.get_cli_arg(1)
+        font_name := tool.get_cli_arg(2)
+
+        if ttf_url == "" || font_name == "" {
+            fmt.println("ERROR: Usage: generate-font <ttf_url> <font_name>")
+
+            return
+        }
+
+        tool.generate_font(
+            BUILD_BIN_DIR_PATH,
+            BUILD_TEMP_DIR_PATH,
+            ttf_url,
+            FONTS_DIR_PATH,
+            font_name,
+        )
+
+    case:
+        fmt.printfln("ERROR: '%s' is not a valid command", command)
+    }
+
+    free_all(context.temp_allocator)
 }

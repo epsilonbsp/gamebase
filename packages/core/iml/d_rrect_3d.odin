@@ -123,9 +123,13 @@ draw_3d_rsprite_tl :: proc(position: [3]f32, size: [2]f32, basis: Basis, sprite:
     #force_inline draw_3d_rsprite_p(position, size, {0, 1}, basis, sprite, radius, color)
 }
 
-draw_3d_rsprite_bb :: proc(position: [3]f32, size: [2]f32, point_at: [3]f32, sprite: Sprite, radius: f32 = 0, color: u32 = 0xffffffff) {
+draw_3d_rsprite_pa :: proc(position: [3]f32, size: [2]f32, point_at: [3]f32, sprite: Sprite, radius: f32 = 0, color: u32 = 0xffffffff) {
     normal := glm.normalize(point_at - position)
     tangent := glm.normalize(glm.cross(WORLD_UP, normal))
 
     #force_inline draw_3d_rsprite_p(position, size, {0.5, 0.5}, {normal, tangent}, sprite, radius, color)
+}
+
+draw_3d_rsprite_bb :: proc(position: [3]f32, size: [2]f32, sprite: Sprite, radius: f32 = 0, color: u32 = 0xffffffff) {
+    draw_3d_rsprite_pa(position, size, drawer.camera.position, sprite, radius, color)
 }

@@ -40,9 +40,13 @@ draw_3d_grid_tl :: proc(position: [3]f32, size: [2]f32, basis: Basis, cell_size:
     #force_inline draw_3d_grid_p(position, size, {0, 1}, basis, cell_size, line_width, color)
 }
 
-draw_3d_grid_bb :: proc(position: [3]f32, size: [2]f32, point_at: [3]f32, cell_size: [2]f32, line_width: f32, color: u32) {
+draw_3d_grid_pa :: proc(position: [3]f32, size: [2]f32, point_at: [3]f32, cell_size: [2]f32, line_width: f32, color: u32) {
     normal := glm.normalize(point_at - position)
     tangent := glm.normalize(glm.cross(WORLD_UP, normal))
 
     #force_inline draw_3d_grid_p(position, size, {0.5, 0.5}, {normal, tangent}, cell_size, line_width, color)
+}
+
+draw_3d_grid_bb :: proc(position: [3]f32, size: [2]f32, cell_size: [2]f32, line_width: f32, color: u32) {
+    draw_3d_grid_pa(position, size, drawer.camera.position, cell_size, line_width, color)
 }

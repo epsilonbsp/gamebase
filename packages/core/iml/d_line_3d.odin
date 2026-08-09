@@ -30,10 +30,14 @@ draw_3d_line :: proc(point0: [3]f32, point1: [3]f32, width: f32, normal: [3]f32,
     )
 }
 
-draw_3d_line_bb :: proc(point0: [3]f32, point1: [3]f32, width: f32, point_at: [3]f32, color: u32) {
+draw_3d_line_pa :: proc(point0: [3]f32, point1: [3]f32, width: f32, point_at: [3]f32, color: u32) {
     normal := glm.normalize(point_at - (point0 + point1) * 0.5)
 
     #force_inline draw_3d_line(point0, point1, width, normal, color)
+}
+
+draw_3d_line_bb :: proc(point0: [3]f32, point1: [3]f32, width: f32, color: u32) {
+    draw_3d_line_pa(point0, point1, width, drawer.camera.position, color)
 }
 
 draw_3d_line_arrow :: proc(point0: [3]f32, point1: [3]f32, width: f32, head_size: [2]f32, normal: [3]f32, color: u32) {
@@ -61,8 +65,12 @@ draw_3d_line_arrow :: proc(point0: [3]f32, point1: [3]f32, width: f32, head_size
     )
 }
 
-draw_3d_line_arrow_bb :: proc(point0: [3]f32, point1: [3]f32, width: f32, head_size: [2]f32, point_at: [3]f32, color: u32) {
+draw_3d_line_arrow_pa :: proc(point0: [3]f32, point1: [3]f32, width: f32, head_size: [2]f32, point_at: [3]f32, color: u32) {
     normal := glm.normalize(point_at - (point0 + point1) * 0.5)
 
     #force_inline draw_3d_line_arrow(point0, point1, width, head_size, normal, color)
+}
+
+draw_3d_line_arrow_bb :: proc(point0: [3]f32, point1: [3]f32, width: f32, head_size: [2]f32, color: u32) {
+    draw_3d_line_arrow_pa(point0, point1, width, head_size, drawer.camera.position, color)
 }

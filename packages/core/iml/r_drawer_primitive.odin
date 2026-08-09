@@ -95,12 +95,12 @@ primitive_interface :: Buffer_Interface{
             vertices: [dynamic]Primitive_Vertex
             defer delete(vertices)
 
-            primitive_drawer.ranges[.Box] = generate_box_mesh(&vertices)
-            primitive_drawer.ranges[.Sphere] = generate_sphere_mesh(&vertices, 16)
-            primitive_drawer.ranges[.Capsule] = generate_capsule_mesh(&vertices, 16)
-            primitive_drawer.ranges[.Cylinder] = generate_cylinder_mesh(&vertices, 16)
-            primitive_drawer.ranges[.Cone] = generate_cone_mesh(&vertices, 16)
-            primitive_drawer.ranges[.Cone_Frustum] = generate_cone_frustum_mesh(&vertices, 16)
+            primitive_drawer.ranges[.Box] = generate_box_primitive(&vertices)
+            primitive_drawer.ranges[.Sphere] = generate_sphere_primitive(&vertices, 16)
+            primitive_drawer.ranges[.Capsule] = generate_capsule_primitive(&vertices, 16)
+            primitive_drawer.ranges[.Cylinder] = generate_cylinder_primitive(&vertices, 16)
+            primitive_drawer.ranges[.Cone] = generate_cone_primitive(&vertices, 16)
+            primitive_drawer.ranges[.Cone_Frustum] = generate_cone_frustum_primitive(&vertices, 16)
 
             for range in primitive_drawer.ranges {
                 primitive_drawer.vertex_count = max(primitive_drawer.vertex_count, range.count)
@@ -207,7 +207,7 @@ push_primitive_instance :: proc(type: Primitive_Type) -> ^Primitive_Instance {
     return &primitive_drawer.instances[len(primitive_drawer.instances) - 1]
 }
 
-generate_box_mesh :: proc(vertices: ^[dynamic]Primitive_Vertex) -> (range: Primitive_Range) {
+generate_box_primitive :: proc(vertices: ^[dynamic]Primitive_Vertex) -> (range: Primitive_Range) {
     range.first = u32(len(vertices))
 
     append(vertices,
@@ -259,7 +259,7 @@ generate_box_mesh :: proc(vertices: ^[dynamic]Primitive_Vertex) -> (range: Primi
     return range
 }
 
-generate_sphere_mesh :: proc(vertices: ^[dynamic]Primitive_Vertex, segments: i32) -> (range: Primitive_Range) {
+generate_sphere_primitive :: proc(vertices: ^[dynamic]Primitive_Vertex, segments: i32) -> (range: Primitive_Range) {
     range.first = u32(len(vertices))
 
     rings := segments / 2
@@ -333,7 +333,7 @@ generate_sphere_mesh :: proc(vertices: ^[dynamic]Primitive_Vertex, segments: i32
     return range
 }
 
-generate_capsule_mesh :: proc(vertices: ^[dynamic]Primitive_Vertex, segments: i32) -> (range: Primitive_Range) {
+generate_capsule_primitive :: proc(vertices: ^[dynamic]Primitive_Vertex, segments: i32) -> (range: Primitive_Range) {
     range.first = u32(len(vertices))
 
     hemi_rings := segments / 4
@@ -454,7 +454,7 @@ generate_capsule_mesh :: proc(vertices: ^[dynamic]Primitive_Vertex, segments: i3
     return range
 }
 
-generate_cylinder_mesh :: proc(vertices: ^[dynamic]Primitive_Vertex, segments: i32) -> (range: Primitive_Range) {
+generate_cylinder_primitive :: proc(vertices: ^[dynamic]Primitive_Vertex, segments: i32) -> (range: Primitive_Range) {
     range.first = u32(len(vertices))
 
     angle := glm.PI * 2 / f32(segments)
@@ -518,7 +518,7 @@ generate_cylinder_mesh :: proc(vertices: ^[dynamic]Primitive_Vertex, segments: i
     return range
 }
 
-generate_cone_mesh :: proc(vertices: ^[dynamic]Primitive_Vertex, segments: i32) -> (range: Primitive_Range) {
+generate_cone_primitive :: proc(vertices: ^[dynamic]Primitive_Vertex, segments: i32) -> (range: Primitive_Range) {
     range.first = u32(len(vertices))
 
     angle := glm.PI * 2 / f32(segments)
@@ -560,7 +560,7 @@ generate_cone_mesh :: proc(vertices: ^[dynamic]Primitive_Vertex, segments: i32) 
     return range
 }
 
-generate_cone_frustum_mesh :: proc(vertices: ^[dynamic]Primitive_Vertex, segments: i32) -> (range: Primitive_Range) {
+generate_cone_frustum_primitive :: proc(vertices: ^[dynamic]Primitive_Vertex, segments: i32) -> (range: Primitive_Range) {
     range.first = u32(len(vertices))
 
     angle := glm.PI * 2 / f32(segments)

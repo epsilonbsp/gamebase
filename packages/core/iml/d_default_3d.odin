@@ -93,11 +93,15 @@ draw_3d_rect_tl :: proc(position: [3]f32, size: [2]f32, basis: Basis, color: u32
     #force_inline draw_3d_rect_p(position, size, {0, 1}, basis, color)
 }
 
-draw_3d_rect_bb :: proc(position: [3]f32, size: [2]f32, point_at: [3]f32, color: u32) {
+draw_3d_rect_pa :: proc(position: [3]f32, size: [2]f32, point_at: [3]f32, color: u32) {
     normal := glm.normalize(point_at - position)
     tangent := glm.normalize(glm.cross(WORLD_UP, normal))
 
     #force_inline draw_3d_rect_p(position, size, {0.5, 0.5}, {normal, tangent}, color)
+}
+
+draw_3d_rect_bb :: proc(position: [3]f32, size: [2]f32, color: u32) {
+    draw_3d_rect_pa(position, size, drawer.camera.position, color)
 }
 
 draw_3d_sprite_p :: proc(position: [3]f32, size: [2]f32, pivot: [2]f32, basis: Basis, sprite: Sprite, color: u32 = 0xffffffff) {
@@ -131,9 +135,13 @@ draw_3d_sprite_tl :: proc(position: [3]f32, size: [2]f32, basis: Basis, sprite: 
     #force_inline draw_3d_sprite_p(position, size, {0, 1}, basis, sprite, color)
 }
 
-draw_3d_sprite_bb :: proc(position: [3]f32, size: [2]f32, point_at: [3]f32, sprite: Sprite, color: u32 = 0xffffffff) {
+draw_3d_sprite_pa :: proc(position: [3]f32, size: [2]f32, point_at: [3]f32, sprite: Sprite, color: u32 = 0xffffffff) {
     normal := glm.normalize(point_at - position)
     tangent := glm.normalize(glm.cross(WORLD_UP, normal))
 
     #force_inline draw_3d_sprite_p(position, size, {0.5, 0.5}, {normal, tangent}, sprite, color)
+}
+
+draw_3d_sprite_bb :: proc(position: [3]f32, size: [2]f32, sprite: Sprite, color: u32 = 0xffffffff) {
+    draw_3d_sprite_pa(position, size, drawer.camera.position, sprite, color)
 }

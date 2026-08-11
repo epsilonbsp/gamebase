@@ -21,7 +21,7 @@ draw_3d_text_p :: proc(position: [3]f32, pivot: [2]f32, basis: Basis, text: stri
 
     text_info := text_info != {} ? text_info : get_text_info(text, font, font_size, line_height)
 
-    origin := position - basis.tangent * (text_info.box_width * pivot.x) - bitangent * (text_info.box_height * pivot.y)
+    origin := position - basis.tangent * (text_info.size.x * pivot.x) - bitangent * (text_info.size.y * pivot.y)
     scale := font_size / font.em_size
     natural_height := (font.ascender - font.descender) * scale
     half_leading := (text_info.line_height - natural_height) * 0.5

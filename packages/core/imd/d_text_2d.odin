@@ -17,7 +17,7 @@ draw_2d_text_p :: proc(position: [2]f32, pivot: [2]f32, text: string, font: ^Fon
 
     text_info := text_info != {} ? text_info : get_text_info(text, font, font_size, line_height)
 
-    origin := position - [2]f32{text_info.box_width, text_info.box_height} * pivot
+    origin := position - text_info.size * pivot
     scale := font_size / font.em_size
     natural_height := (font.ascender - font.descender) * scale
     half_leading := (text_info.line_height - natural_height) * 0.5

@@ -2,6 +2,7 @@ package imgui
 
 init :: proc() {
     init_style()
+    init_font_family()
 }
 
 destroy :: proc() {

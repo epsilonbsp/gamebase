@@ -13,28 +13,28 @@ make_text_vertex_3d :: proc(position: [3]f32, tex_coord: [2]f32, tex_index: i32,
     }
 }
 
-draw_3d_text_p :: proc(position: [3]f32, pivot: [2]f32, basis: Basis, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32) {
+draw_3d_text_p :: proc(position: [3]f32, pivot: [2]f32, basis: Basis, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}) {
     check_command(.Base, base_drawer.default_shader)
     tex_index := get_texture_index(font.texture)
 
     bitangent := glm.normalize(glm.cross(basis.normal, basis.tangent))
 
-    info := get_text_info(text, font, font_size, line_height)
+    text_info := text_info != {} ? text_info : get_text_info(text, font, font_size, line_height)
 
-    origin := position - basis.tangent * (info.box_width * pivot.x) - bitangent * (info.box_height * pivot.y)
+    origin := position - basis.tangent * (text_info.box_width * pivot.x) - bitangent * (text_info.box_height * pivot.y)
     scale := font_size / font.em_size
     natural_height := (font.ascender - font.descender) * scale
-    half_leading := (info.line_height - natural_height) * 0.5
+    half_leading := (text_info.line_height - natural_height) * 0.5
 
     x := f32(0)
-    y := info.line_height * f32(info.line_count - 1) - font.descender * scale + half_leading
+    y := text_info.line_height * f32(text_info.line_count - 1) - font.descender * scale + half_leading
 
     distance_range := font.distance_range
 
     for char, i in text {
         if char == '\n' {
             x = 0
-            y -= info.line_height
+            y -= text_info.line_height
 
             continue
         }
@@ -70,21 +70,21 @@ draw_3d_text_p :: proc(position: [3]f32, pivot: [2]f32, basis: Basis, text: stri
     }
 }
 
-draw_3d_text :: proc(position: [3]f32, basis: Basis, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32) {
-    #force_inline draw_3d_text_p(position, {0.5, 0.5}, basis, text, font, font_size, line_height, color)
+draw_3d_text :: proc(position: [3]f32, basis: Basis, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}) {
+    #force_inline draw_3d_text_p(position, {0.5, 0.5}, basis, text, font, font_size, line_height, color, text_info)
 }
 
-draw_3d_text_tl :: proc(position: [3]f32, basis: Basis, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32) {
-    #force_inline draw_3d_text_p(position, {0, 1}, basis, text, font, font_size, line_height, color)
+draw_3d_text_tl :: proc(position: [3]f32, basis: Basis, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}) {
+    #force_inline draw_3d_text_p(position, {0, 1}, basis, text, font, font_size, line_height, color, text_info)
 }
 
-draw_3d_text_pa :: proc(position: [3]f32, point_at: [3]f32, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32) {
+draw_3d_text_pa :: proc(position: [3]f32, point_at: [3]f32, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}) {
     normal := glm.normalize(point_at - position)
     tangent := glm.normalize(glm.cross(WORLD_UP, normal))
 
-    #force_inline draw_3d_text_p(position, {0.5, 0.5}, {normal, tangent}, text, font, font_size, line_height, color)
+    #force_inline draw_3d_text_p(position, {0.5, 0.5}, {normal, tangent}, text, font, font_size, line_height, color, text_info)
 }
 
-draw_3d_text_bb :: proc(position: [3]f32, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32) {
-    draw_3d_text_pa(position, drawer.camera.position, text, font, font_size, line_height, color)
+draw_3d_text_bb :: proc(position: [3]f32, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}) {
+    draw_3d_text_pa(position, drawer.camera.position, text, font, font_size, line_height, color, text_info)
 }

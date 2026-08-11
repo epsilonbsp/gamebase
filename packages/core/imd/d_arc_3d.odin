@@ -80,11 +80,11 @@ draw_3d_arc_pa2 :: proc(center: [3]f32, radius: f32, angle0: f32, angle1: f32, w
 }
 
 draw_3d_arc_bb :: proc(center: [3]f32, radius: f32, angle0: f32, angle1: f32, width: f32, normal: [3]f32, color: u32, segments: i32) {
-    draw_3d_arc_t(center, radius, angle0, angle1, width, normal, drawer.camera.position, color, segments, .Segments)
+    draw_3d_arc_t(center, radius, angle0, angle1, width, normal, get_camera_position(), color, segments, .Segments)
 }
 
 draw_3d_arc_bb2 :: proc(center: [3]f32, radius: f32, angle0: f32, angle1: f32, width: f32, color: u32, segments: i32) {
-    draw_3d_arc_t(center, radius, angle0, angle1, width, {}, drawer.camera.position, color, segments, .Whole)
+    draw_3d_arc_t(center, radius, angle0, angle1, width, {}, get_camera_position(), color, segments, .Whole)
 }
 
 draw_3d_ring :: proc(center: [3]f32, radius: f32, width: f32, normal: [3]f32, color: u32, segments: i32) {
@@ -100,9 +100,9 @@ draw_3d_ring_pa2 :: proc(center: [3]f32, radius: f32, width: f32, point_at: [3]f
 }
 
 draw_3d_ring_bb :: proc(center: [3]f32, radius: f32, width: f32, normal: [3]f32, color: u32, segments: i32) {
-    draw_3d_arc_t(center, radius, 0, glm.PI * 2, width, normal, drawer.camera.position, color, segments, .Segments)
+    draw_3d_arc_t(center, radius, 0, glm.PI * 2, width, normal, get_camera_position(), color, segments, .Segments)
 }
 
 draw_3d_ring_bb2 :: proc(center: [3]f32, radius: f32, width: f32, color: u32, segments: i32) {
-    draw_3d_arc_t(center, radius, 0, glm.PI * 2, width, {}, drawer.camera.position, color, segments, .Whole)
+    draw_3d_arc_t(center, radius, 0, glm.PI * 2, width, {}, get_camera_position(), color, segments, .Whole)
 }

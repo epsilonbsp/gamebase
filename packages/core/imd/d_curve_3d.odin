@@ -86,7 +86,7 @@ draw_3d_bezier_pa :: proc(point0: [3]f32, point1: [3]f32, point2: [3]f32, width:
 }
 
 draw_3d_bezier_bb :: proc(point0: [3]f32, point1: [3]f32, point2: [3]f32, width: f32, color: u32, segments: i32) {
-    draw_3d_bezier_t(point0, point1, point2, width, drawer.camera.position, color, segments, true)
+    draw_3d_bezier_t(point0, point1, point2, width, get_camera_position(), color, segments, true)
 }
 
 draw_3d_conic_t :: proc(point0: [3]f32, point1: [3]f32, point2: [3]f32, weights: [3]f32, width: f32, normal: [3]f32, color: u32, segments: i32, $BILLBOARD: bool) {
@@ -130,5 +130,5 @@ draw_3d_conic_pa :: proc(point0: [3]f32, point1: [3]f32, point2: [3]f32, weights
 }
 
 draw_3d_conic_bb :: proc(point0: [3]f32, point1: [3]f32, point2: [3]f32, weights: [3]f32, width: f32, color: u32, segments: i32) {
-    draw_3d_conic_t(point0, point1, point2, weights, width, drawer.camera.position, color, segments, true)
+    draw_3d_conic_t(point0, point1, point2, weights, width, get_camera_position(), color, segments, true)
 }

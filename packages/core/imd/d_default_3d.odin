@@ -101,7 +101,7 @@ draw_3d_rect_pa :: proc(position: [3]f32, size: [2]f32, point_at: [3]f32, color:
 }
 
 draw_3d_rect_bb :: proc(position: [3]f32, size: [2]f32, color: u32) {
-    draw_3d_rect_pa(position, size, drawer.camera.position, color)
+    draw_3d_rect_pa(position, size, get_camera_position(), color)
 }
 
 draw_3d_sprite_p :: proc(position: [3]f32, size: [2]f32, pivot: [2]f32, basis: Basis, sprite: Sprite, color: u32 = 0xffffffff) {
@@ -143,5 +143,5 @@ draw_3d_sprite_pa :: proc(position: [3]f32, size: [2]f32, point_at: [3]f32, spri
 }
 
 draw_3d_sprite_bb :: proc(position: [3]f32, size: [2]f32, sprite: Sprite, color: u32 = 0xffffffff) {
-    draw_3d_sprite_pa(position, size, drawer.camera.position, sprite, color)
+    draw_3d_sprite_pa(position, size, get_camera_position(), sprite, color)
 }

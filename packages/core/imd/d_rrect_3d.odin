@@ -131,5 +131,5 @@ draw_3d_rsprite_pa :: proc(position: [3]f32, size: [2]f32, point_at: [3]f32, spr
 }
 
 draw_3d_rsprite_bb :: proc(position: [3]f32, size: [2]f32, sprite: Sprite, radius: f32 = 0, color: u32 = 0xffffffff) {
-    draw_3d_rsprite_pa(position, size, drawer.camera.position, sprite, radius, color)
+    draw_3d_rsprite_pa(position, size, get_camera_position(), sprite, radius, color)
 }

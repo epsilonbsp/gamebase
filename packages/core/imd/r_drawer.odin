@@ -35,17 +35,11 @@ Command :: struct {
     view: matrix[4, 4]f32,
 }
 
-Camera :: struct {
-    position: [3]f32,
-}
-
 drawer: struct {
     buffers: [Buffer_Type]Buffer_Interface,
 
     commands: [dynamic]Command,
     command: Command,
-
-    camera: Camera,
 }
 
 init_drawer :: proc() {
@@ -154,8 +148,4 @@ set_batch_clip_rect :: proc(clip_rect: Rect) {
     }
 
     drawer.command.clip_rect = clip_rect
-}
-
-set_camera :: proc(position: [3]f32) {
-    drawer.camera.position = position
 }

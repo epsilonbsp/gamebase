@@ -86,5 +86,5 @@ draw_3d_text_pa :: proc(position: [3]f32, point_at: [3]f32, text: string, font: 
 }
 
 draw_3d_text_bb :: proc(position: [3]f32, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}) {
-    draw_3d_text_pa(position, drawer.camera.position, text, font, font_size, line_height, color, text_info)
+    draw_3d_text_pa(position, get_camera_position(), text, font, font_size, line_height, color, text_info)
 }

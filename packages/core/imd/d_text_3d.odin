@@ -78,6 +78,10 @@ draw_3d_text_tl :: proc(position: [3]f32, basis: Basis, text: string, font: ^Fon
     #force_inline draw_3d_text_p(position, {0, 1}, basis, text, font, font_size, line_height, color, text_info)
 }
 
+draw_3d_text_ml :: proc(position: [3]f32, basis: Basis, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}) {
+    #force_inline draw_3d_text_p(position, {0, 0.5}, basis, text, font, font_size, line_height, color, text_info)
+}
+
 draw_3d_text_pa :: proc(position: [3]f32, point_at: [3]f32, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}) {
     normal := glm.normalize(point_at - position)
     tangent := glm.normalize(glm.cross(WORLD_UP, normal))

@@ -73,3 +73,7 @@ draw_2d_text :: proc(position: [2]f32, text: string, font: ^Font, font_size: f32
 draw_2d_text_tl :: proc(position: [2]f32, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}) {
     #force_inline draw_2d_text_p(position, {0, 1}, text, font, font_size, line_height, color, text_info)
 }
+
+draw_2d_text_ml :: proc(position: [2]f32, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}) {
+    #force_inline draw_2d_text_p(position, {0, 0.5}, text, font, font_size, line_height, color, text_info)
+}

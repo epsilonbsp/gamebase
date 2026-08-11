@@ -104,7 +104,7 @@ get_default_style :: proc() -> Style {
         label_gap = 4,
         label_text = {
             font_size = 12,
-            line_height = 20,
+            line_height = 18,
             font_weight = .Regular,
         },
         label_color = 0xddccccff,

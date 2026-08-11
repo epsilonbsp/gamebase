@@ -4,8 +4,8 @@ import imd "../imd"
 
 button :: proc(label: string) -> bool {
     box := get_box()
-    font := get_font(style.text.font_weight)
-    text_info := imd.get_text_info(label, font, style.text.font_size, style.text.line_height)
+    font := get_font(style.button_text.font_weight)
+    text_info := imd.get_text_info(label, font, style.button_text.font_size, style.button_text.line_height)
     button_size := get_rect_box_size(text_info.size, style.button_padding)
     text_position := get_rect_content_position(box.cursor, style.button_padding)
 
@@ -15,7 +15,7 @@ button :: proc(label: string) -> bool {
     text_color := get_action_color(action_state, style.button_text_color)
 
     imd.draw_2d_rect_tl(box.cursor, button_size, box_color)
-    imd.draw_2d_text_tl(text_position, label, font, style.text.font_size, style.text.line_height, text_color, text_info)
+    imd.draw_2d_text_tl(text_position, label, font, style.button_text.font_size, style.button_text.line_height, text_color, text_info)
 
     advance_box_cursor(button_size)
 

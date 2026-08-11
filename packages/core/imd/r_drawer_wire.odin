@@ -123,7 +123,7 @@ wire_interface :: Buffer_Interface{
         }
 
         init_shaders :: proc() {
-            wire_drawer.shader = renderer.load_shader("iml_wire")
+            wire_drawer.shader = renderer.load_shader("imd_wire")
             renderer.set_shader_uniformt(wire_drawer.shader, "u_texture", i32(0))
         }
 

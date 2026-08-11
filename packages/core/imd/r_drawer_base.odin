@@ -149,10 +149,10 @@ base_interface :: Buffer_Interface{
                 texture_units[i] = i32(i)
             }
 
-            base_drawer.default_shader = renderer.load_shader("iml_base_default")
+            base_drawer.default_shader = renderer.load_shader("imd_base_default")
             renderer.set_shader_uniform(base_drawer.default_shader, "u_texture[0]", &texture_units[0])
 
-            base_drawer.grid_shader = renderer.load_shader("iml_base_grid")
+            base_drawer.grid_shader = renderer.load_shader("imd_base_grid")
         }
 
         init_buffers()

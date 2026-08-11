@@ -3,7 +3,7 @@ package imd_shaders_gl
 import renderer "../../../renderer"
 
 init :: proc() {
-    renderer.add_shader_spec("iml_base_default",
+    renderer.add_shader_spec("imd_base_default",
         {
             load_type = .Data,
             type = "vertex",
@@ -16,7 +16,7 @@ init :: proc() {
         }
     )
 
-    renderer.add_shader_spec("iml_base_grid",
+    renderer.add_shader_spec("imd_base_grid",
         {
             load_type = .Data,
             type = "vertex",
@@ -29,7 +29,7 @@ init :: proc() {
         }
     )
 
-    renderer.add_shader_spec("iml_primitive",
+    renderer.add_shader_spec("imd_primitive",
         {
             load_type = .Data,
             type = "vertex",
@@ -42,7 +42,7 @@ init :: proc() {
         }
     )
 
-    renderer.add_shader_spec("iml_wire",
+    renderer.add_shader_spec("imd_wire",
         {
             load_type = .Data,
             type = "vertex",

@@ -137,7 +137,7 @@ primitive_interface :: Buffer_Interface{
         }
 
         init_shaders :: proc() {
-            primitive_drawer.shader = renderer.load_shader("iml_primitive")
+            primitive_drawer.shader = renderer.load_shader("imd_primitive")
             renderer.set_shader_uniformt(primitive_drawer.shader, "u_texture", i32(0))
         }
 

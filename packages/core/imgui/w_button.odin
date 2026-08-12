@@ -17,7 +17,7 @@ button :: proc(label: string) -> bool {
     imd.draw_2d_rect_tl(box.cursor, button_size, box_color)
     imd.draw_2d_text_tl(text_position, label, font, style.button_text.font_size, style.button_text.line_height, text_color, text_info)
 
-    advance_box_cursor(button_size)
+    advance_cursor(button_size)
 
     return action_state != .None && was_button_released(._1)
 }

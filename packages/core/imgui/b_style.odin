@@ -1,8 +1,8 @@
 package imgui
 
 Box_Style :: struct {
-    border: [2]f32,
-    padding: [2]f32,
+    border: Inset,
+    padding: Inset,
     gap: [2]f32,
 }
 
@@ -32,7 +32,7 @@ Style :: struct {
     text: Text_Style,
     text_color: u32,
 
-    button_padding: [2]f32,
+    button_padding: Inset,
     button_text: Text_Style,
     button_box_color: Action_Color,
     button_text_color: Action_Color,
@@ -53,6 +53,17 @@ Style :: struct {
     checkbox_box_color: Action_Color,
     checkbox_border_color: Action_Color,
     checkbox_check_color: Action_Color,
+
+    accordion_padding: Inset,
+    accordion_text: Text_Style,
+    accordion_box_color: Action_Color,
+    accordion_text_color: Action_Color,
+
+    tree_head_padding: Inset,
+    tree_head_text: Text_Style,
+    tree_body_padding: Inset,
+    tree_head_color: Action_Color,
+    tree_head_text_color: Action_Color
 }
 
 get_action_color :: proc(action_state: Action_State, action_color: Action_Color) -> u32 {
@@ -71,8 +82,8 @@ get_action_color :: proc(action_state: Action_State, action_color: Action_Color)
 get_default_style :: proc() -> Style {
     return {
         window_box = {
-            border = {2, 2},
-            padding = {4, 4},
+            border = inset_axial(2, 2),
+            padding = inset_axial(4, 4),
             gap = {2, 2}
         },
         window_box_color = 0x1e1e1eff,
@@ -85,7 +96,7 @@ get_default_style :: proc() -> Style {
         },
         text_color = 0xffffffff,
 
-        button_padding = {6, 3},
+        button_padding = inset_axial(6, 3),
         button_text = {
             font_size = 12,
             line_height = 18,
@@ -110,8 +121,8 @@ get_default_style :: proc() -> Style {
         label_color = 0xddccccff,
 
         field_box = {
-            border = {1, 1},
-            padding = {4, 4},
+            border = inset_axial(1, 1),
+            padding = inset_axial(4, 4),
             gap = {2, 2},
         },
         field_text = {
@@ -153,6 +164,41 @@ get_default_style :: proc() -> Style {
             hover = 0x803838ff,
             active = 0xaa5050ff,
         },
+
+        accordion_padding = inset_axial(4, 4),
+        accordion_text = {
+            font_size = 12,
+            line_height = 18,
+            font_weight = .Regular,
+        },
+        accordion_box_color = {
+            none = 0x402525ff,
+            hover = 0x783c3cff,
+            active = 0xa85555ff,
+        },
+        accordion_text_color = {
+            none = 0xffffffff,
+            hover = 0xffffffff,
+            active = 0xffffffff,
+        },
+
+        tree_head_padding = inset_axial(4, 1),
+        tree_head_text = {
+            font_size = 12,
+            line_height = 18,
+            font_weight = .Regular,
+        },
+        tree_body_padding = inset_custom(8, 4, 4, 4),
+        tree_head_color = {
+            none = 0x1e1e1eff,
+            hover = 0x783c3cff,
+            active = 0xa85555ff,
+        },
+        tree_head_text_color = {
+            none = 0xffffffff,
+            hover = 0xffffffff,
+            active = 0xffffffff,
+        }
     }
 }
 

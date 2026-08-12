@@ -9,5 +9,5 @@ text :: proc(text: string) {
 
     imd.draw_2d_text_tl(box.cursor, text, font, style.text.font_size, style.text.line_height, style.text_color, text_info)
 
-    advance_box_cursor(text_info.size)
+    advance_cursor(text_info.size)
 }

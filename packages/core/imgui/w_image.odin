@@ -7,7 +7,7 @@ image :: proc(sprite: imd.Sprite, size: [2]f32, color: u32 = 0xffffffff) {
 
     imd.draw_2d_sprite_tl(box.cursor, size, sprite, color)
 
-    advance_box_cursor(size)
+    advance_cursor(size)
 }
 
 rimage :: proc(sprite: imd.Sprite, size: [2]f32, radius: f32 = 0, color: u32 = 0xffffffff) {
@@ -15,5 +15,5 @@ rimage :: proc(sprite: imd.Sprite, size: [2]f32, radius: f32 = 0, color: u32 = 0
 
     imd.draw_2d_rsprite_tl(box.cursor, size, sprite, radius, color)
 
-    advance_box_cursor(size)
+    advance_cursor(size)
 }

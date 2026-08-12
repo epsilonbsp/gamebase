@@ -1,7 +1,5 @@
 package imgui
 
-import platform "../platform"
-
 get_rect_box_center :: proc(position: [2]f32, size: [2]f32) -> [2]f32 {
     return position + {size.x / 2, -size.y / 2}
 }
@@ -31,19 +29,4 @@ is_rect_mouse_over :: proc(position: [2]f32, size: [2]f32) -> bool {
 
     return mouse_position.x >= position.x && mouse_position.x <= position.x + size.x &&
            mouse_position.y <= position.y && mouse_position.y >= position.y - size.y
-}
-
-get_rect_action_state :: proc(position: [2]f32, size: [2]f32) -> Action_State {
-    is_hovered := is_rect_mouse_over(position, size)
-    is_active := is_hovered && platform.is_button_held(._1)
-
-    if is_active {
-        return .Active
-    }
-
-    if is_hovered {
-        return .Hover
-    }
-
-    return .None
 }

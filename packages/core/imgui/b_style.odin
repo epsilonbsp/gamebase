@@ -61,7 +61,7 @@ Style :: struct {
 
     tree_head_padding: Inset,
     tree_head_text: Text_Style,
-    tree_body_padding: Inset,
+    tree_body_box: Box_Style,
     tree_head_color: Action_Color,
     tree_head_text_color: Action_Color
 }
@@ -188,7 +188,10 @@ get_default_style :: proc() -> Style {
             line_height = 18,
             font_weight = .Regular,
         },
-        tree_body_padding = inset_custom(8, 4, 4, 4),
+        tree_body_box = {
+            padding = inset_custom(8, 4, 4, 4),
+            gap = {2, 2}
+        },
         tree_head_color = {
             none = 0x1e1e1eff,
             hover = 0x783c3cff,

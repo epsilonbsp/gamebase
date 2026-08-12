@@ -7,6 +7,10 @@ Text_Info :: struct {
 }
 
 get_text_info :: proc(text: string, font: ^Font, font_size: f32, line_height: f32 = -1) -> (info: Text_Info) {
+    if len(text) == 0 {
+        return
+    }
+
     scale := font_size / font.em_size
 
     line_width: f32 = 0

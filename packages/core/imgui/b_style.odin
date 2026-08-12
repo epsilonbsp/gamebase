@@ -12,12 +12,6 @@ Text_Style :: struct {
     font_weight: Font_Weight,
 }
 
-Action_State :: enum {
-    None,
-    Hover,
-    Active,
-}
-
 Action_Color :: struct {
     none: u32,
     hover: u32,
@@ -46,6 +40,8 @@ Style :: struct {
     field_box_color: Action_Color,
     field_border_color: Action_Color,
     field_text_color: Action_Color,
+
+    slider_color: Action_Color,
 
     checkbox_size: f32,
     checkbox_border: f32,
@@ -146,6 +142,12 @@ get_default_style :: proc() -> Style {
             active = 0xffffffff,
         },
 
+        slider_color = {
+            none = 0x553333ff,
+            hover = 0x884c4cff,
+            active = 0xae6666ff,
+        },
+
         checkbox_size = 18,
         checkbox_border = 1,
         checkbox_check_size = 10,
@@ -189,7 +191,7 @@ get_default_style :: proc() -> Style {
             font_weight = .Regular,
         },
         tree_body_box = {
-            padding = inset_custom(8, 4, 4, 4),
+            padding = inset_custom(8, 0, 0, 4),
             gap = {2, 2}
         },
         tree_head_color = {
@@ -201,7 +203,7 @@ get_default_style :: proc() -> Style {
             none = 0xffffffff,
             hover = 0xffffffff,
             active = 0xffffffff,
-        }
+        },
     }
 }
 

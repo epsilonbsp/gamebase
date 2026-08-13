@@ -11,7 +11,7 @@ make_text_vertex_2d :: proc(position: [2]f32, tex_coord: [2]f32, tex_index: i32,
     }
 }
 
-draw_2d_text_p :: proc(position: [2]f32, pivot: [2]f32, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}) {
+draw_2d_text_p :: proc(position: [2]f32, pivot: [2]f32, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}, max_x: f32 = 1e30) {
     check_command(.Base, base_drawer.default_shader)
     tex_index := get_texture_index(font.texture)
 
@@ -41,6 +41,16 @@ draw_2d_text_p :: proc(position: [2]f32, pivot: [2]f32, text: string, font: ^Fon
             continue
         }
 
+        if x + glyph.plane.right * font_size >= max_x {
+            if text_info.line_count == 1 {
+                break
+            }
+
+            x += glyph.advance * font_size
+
+            continue
+        }
+
         if glyph.has_shape {
             quad_left := x + glyph.plane.left * font_size
             quad_right := x + glyph.plane.right * font_size
@@ -66,14 +76,14 @@ draw_2d_text_p :: proc(position: [2]f32, pivot: [2]f32, text: string, font: ^Fon
     }
 }
 
-draw_2d_text :: proc(position: [2]f32, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}) {
-    #force_inline draw_2d_text_p(position, {0.5, 0.5}, text, font, font_size, line_height, color, text_info)
+draw_2d_text :: proc(position: [2]f32, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}, max_x: f32 = 1e30) {
+    #force_inline draw_2d_text_p(position, {0.5, 0.5}, text, font, font_size, line_height, color, text_info, max_x)
 }
 
-draw_2d_text_tl :: proc(position: [2]f32, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}) {
-    #force_inline draw_2d_text_p(position, {0, 1}, text, font, font_size, line_height, color, text_info)
+draw_2d_text_tl :: proc(position: [2]f32, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}, max_x: f32 = 1e30) {
+    #force_inline draw_2d_text_p(position, {0, 1}, text, font, font_size, line_height, color, text_info, max_x)
 }
 
-draw_2d_text_ml :: proc(position: [2]f32, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}) {
-    #force_inline draw_2d_text_p(position, {0, 0.5}, text, font, font_size, line_height, color, text_info)
+draw_2d_text_ml :: proc(position: [2]f32, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}, max_x: f32 = 1e30) {
+    #force_inline draw_2d_text_p(position, {0, 0.5}, text, font, font_size, line_height, color, text_info, max_x)
 }

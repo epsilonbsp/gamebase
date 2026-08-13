@@ -13,7 +13,7 @@ make_text_vertex_3d :: proc(position: [3]f32, tex_coord: [2]f32, tex_index: i32,
     }
 }
 
-draw_3d_text_p :: proc(position: [3]f32, pivot: [2]f32, basis: Basis, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}) {
+draw_3d_text_p :: proc(position: [3]f32, pivot: [2]f32, basis: Basis, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}, max_x: f32 = 1e30) {
     check_command(.Base, base_drawer.default_shader)
     tex_index := get_texture_index(font.texture)
 
@@ -45,6 +45,16 @@ draw_3d_text_p :: proc(position: [3]f32, pivot: [2]f32, basis: Basis, text: stri
             continue
         }
 
+        if x + glyph.plane.right * font_size >= max_x {
+            if text_info.line_count == 1 {
+                break
+            }
+
+            x += glyph.advance * font_size
+
+            continue
+        }
+
         if glyph.has_shape {
             quad_left := x + glyph.plane.left * font_size
             quad_right := x + glyph.plane.right * font_size
@@ -70,25 +80,25 @@ draw_3d_text_p :: proc(position: [3]f32, pivot: [2]f32, basis: Basis, text: stri
     }
 }
 
-draw_3d_text :: proc(position: [3]f32, basis: Basis, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}) {
-    #force_inline draw_3d_text_p(position, {0.5, 0.5}, basis, text, font, font_size, line_height, color, text_info)
+draw_3d_text :: proc(position: [3]f32, basis: Basis, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}, max_x: f32 = 1e30) {
+    #force_inline draw_3d_text_p(position, {0.5, 0.5}, basis, text, font, font_size, line_height, color, text_info, max_x)
 }
 
-draw_3d_text_tl :: proc(position: [3]f32, basis: Basis, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}) {
-    #force_inline draw_3d_text_p(position, {0, 1}, basis, text, font, font_size, line_height, color, text_info)
+draw_3d_text_tl :: proc(position: [3]f32, basis: Basis, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}, max_x: f32 = 1e30) {
+    #force_inline draw_3d_text_p(position, {0, 1}, basis, text, font, font_size, line_height, color, text_info, max_x)
 }
 
-draw_3d_text_ml :: proc(position: [3]f32, basis: Basis, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}) {
-    #force_inline draw_3d_text_p(position, {0, 0.5}, basis, text, font, font_size, line_height, color, text_info)
+draw_3d_text_ml :: proc(position: [3]f32, basis: Basis, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}, max_x: f32 = 1e30) {
+    #force_inline draw_3d_text_p(position, {0, 0.5}, basis, text, font, font_size, line_height, color, text_info, max_x)
 }
 
-draw_3d_text_pa :: proc(position: [3]f32, point_at: [3]f32, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}) {
+draw_3d_text_pa :: proc(position: [3]f32, point_at: [3]f32, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}, max_x: f32 = 1e30) {
     normal := glm.normalize(point_at - position)
     tangent := glm.normalize(glm.cross(WORLD_UP, normal))
 
-    #force_inline draw_3d_text_p(position, {0.5, 0.5}, {normal, tangent}, text, font, font_size, line_height, color, text_info)
+    #force_inline draw_3d_text_p(position, {0.5, 0.5}, {normal, tangent}, text, font, font_size, line_height, color, text_info, max_x)
 }
 
-draw_3d_text_bb :: proc(position: [3]f32, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}) {
-    draw_3d_text_pa(position, get_camera_position(), text, font, font_size, line_height, color, text_info)
+draw_3d_text_bb :: proc(position: [3]f32, text: string, font: ^Font, font_size: f32, line_height: f32, color: u32, text_info: Text_Info = {}, max_x: f32 = 1e30) {
+    draw_3d_text_pa(position, get_camera_position(), text, font, font_size, line_height, color, text_info, max_x)
 }

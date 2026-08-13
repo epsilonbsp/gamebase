@@ -1,25 +1,39 @@
 package imgui
 
 import "core:fmt"
+import "core:math"
 
 import platform "../platform"
 import imd "../imd"
 
-drag_element :: proc($T: typeid, position: [2]f32, size: [2]f32, id: rawptr, value: f64, speed: f64, vmin: f64, vmax: f64, format: string) -> f64 where T == i32 || T == f32 {
+drag_element :: proc($T: typeid, position: [2]f32, size: [2]f32, id: rawptr, value: T, speed: f64, vmin: T, vmax: T, format: string) -> T where T == i32 || T == f32 {
     action_state := get_rect_drag_action_state(position, size, id)
 
     if action_state == .Hover && was_button_pressed(._1) {
-        begin_drag(id, value)
+        begin_drag(T, id, value)
     }
 
     result := value
 
     if action_state == .Active {
         if platform.is_button_held(._1) {
-            result = drag_state.start_value + f64(get_mouse_position().x - drag_state.start_mouse.x) * speed
+            when T == i32 {
+                delta := i64(math.round(f64(get_mouse_position().x - drag_state.start_mouse.x) * speed))
+                raw := drag_state.start_value_i + delta
 
-            if vmax > vmin {
-                result = clamp(result, vmin, vmax)
+                if vmax > vmin {
+                    raw = clamp(raw, i64(vmin), i64(vmax))
+                }
+
+                result = T(raw)
+            } else {
+                raw := drag_state.start_value_f + f64(get_mouse_position().x - drag_state.start_mouse.x) * speed
+
+                if vmax > vmin {
+                    raw = clamp(raw, f64(vmin), f64(vmax))
+                }
+
+                result = T(raw)
             }
         } else {
             end_drag()
@@ -32,13 +46,7 @@ drag_element :: proc($T: typeid, position: [2]f32, size: [2]f32, id: rawptr, val
 
     font := get_font(style.field_text.font_weight)
     text_buffer: [32]byte
-    text: string
-
-    when T == i32 {
-        text = fmt.bprintf(text_buffer[:], format, i64(result))
-    } else {
-        text = fmt.bprintf(text_buffer[:], format, result)
-    }
+    text := fmt.bprintf(text_buffer[:], format, result)
 
     text_info := imd.get_text_info(text, font, style.field_text.font_size, style.field_text.line_height)
     text_position := get_rect_box_center(position, size)
@@ -60,7 +68,7 @@ drag_n :: proc($T: typeid, $N: int, label: string, value: ^[N]T, speed: f32, vmi
     for i in 0 ..< N {
         position := input_position + {(input_size.x + style.field_box.gap.x) * f32(i), 0}
 
-        value[i] = T(drag_element(T, position, input_size, rawptr(&value[i]), f64(value[i]), f64(speed), f64(vmin), f64(vmax), format))
+        value[i] = drag_element(T, position, input_size, rawptr(&value[i]), value[i], f64(speed), vmin, vmax, format)
     }
 
     if len(label) > 0 {

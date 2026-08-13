@@ -6,11 +6,11 @@ import "core:math"
 import platform "../platform"
 import imd "../imd"
 
-slider_element :: proc($T: typeid, position: [2]f32, size: [2]f32, id: rawptr, value: f64, vmin: f64, vmax: f64, step: f64, format: string) -> f64 where T == i32 || T == f32 {
+slider_element :: proc($T: typeid, position: [2]f32, size: [2]f32, id: rawptr, value: T, vmin: T, vmax: T, step: T, format: string) -> T where T == i32 || T == f32 {
     action_state := get_rect_drag_action_state(position, size, id)
 
     if action_state == .Hover && was_button_pressed(._1) {
-        begin_drag(id, value)
+        begin_drag(T, id, value)
     }
 
     result := value
@@ -18,10 +18,21 @@ slider_element :: proc($T: typeid, position: [2]f32, size: [2]f32, id: rawptr, v
     if action_state == .Active {
         if platform.is_button_held(._1) {
             t := clamp((get_mouse_position().x - position.x) / size.x, 0, 1)
-            result = vmin + f64(t) * (vmax - vmin)
 
-            if step > 0 {
-                result = vmin + math.round((result - vmin) / step) * step
+            when T == i32 {
+                span := i64(vmax) - i64(vmin)
+                result = T(i64(vmin) + i64(math.round(f64(t) * f64(span))))
+
+                if step > 0 {
+                    step_i := i64(step)
+                    result = T(i64(vmin) + ((i64(result) - i64(vmin) + step_i / 2) / step_i) * step_i)
+                }
+            } else {
+                result = vmin + t * (vmax - vmin)
+
+                if step > 0 {
+                    result = vmin + math.round((result - vmin) / step) * step
+                }
             }
         } else {
             end_drag()
@@ -35,20 +46,14 @@ slider_element :: proc($T: typeid, position: [2]f32, size: [2]f32, id: rawptr, v
 
     font := get_font(style.field_text.font_weight)
     text_buffer: [32]byte
-    text: string
-
-    when T == i32 {
-        text = fmt.bprintf(text_buffer[:], format, i64(result))
-    } else {
-        text = fmt.bprintf(text_buffer[:], format, result)
-    }
+    text := fmt.bprintf(text_buffer[:], format, result)
 
     text_info := imd.get_text_info(text, font, style.field_text.font_size, style.field_text.line_height)
     text_position := get_rect_box_center(position, size)
 
     content_position := get_rect_padding_position(position, style.field_box.border)
     content_size := get_rect_padding_space(size, style.field_box.border)
-    fill_t := vmax > vmin ? clamp(f32((result - vmin) / (vmax - vmin)), 0, 1) : 0
+    fill_t := vmax > vmin ? clamp(f32((f64(result) - f64(vmin)) / f64(vmax - vmin)), 0, 1) : 0
 
     imd.draw_2d_rect_tl(position, size, border_color)
     imd.draw_2d_rect_tl(content_position, content_size, box_color)
@@ -68,7 +73,7 @@ slider_n :: proc($T: typeid, $N: int, label: string, value: ^[N]T, vmin: T, vmax
     for i in 0 ..< N {
         position := input_position + {(input_size.x + style.field_box.gap.x) * f32(i), 0}
 
-        value[i] = T(slider_element(T, position, input_size, rawptr(&value[i]), f64(value[i]), f64(vmin), f64(vmax), f64(step), format))
+        value[i] = slider_element(T, position, input_size, rawptr(&value[i]), value[i], vmin, vmax, step, format)
     }
 
     if len(label) > 0 {

@@ -6,11 +6,11 @@ import "core:strconv"
 import imd "../imd"
 import platform "../platform"
 
-input_draw :: proc(position: [2]f32, size: [2]f32, focused: bool, text: string) {
+input_draw :: proc(position: [2]f32, size: [2]f32, is_focused: bool, text: string) {
     hovered := is_rect_mouse_over(position, size)
 
     action_state := Action_State.None
-    if focused {
+    if is_focused {
         action_state = .Active
     } else if hovered {
         action_state = .Hover
@@ -30,7 +30,7 @@ input_draw :: proc(position: [2]f32, size: [2]f32, focused: bool, text: string) 
 
     ss := input_state.scroll_start
 
-    if focused {
+    if is_focused {
         if input_state.cursor < ss {
             ss = input_state.cursor
         }
@@ -45,7 +45,7 @@ input_draw :: proc(position: [2]f32, size: [2]f32, focused: bool, text: string) 
     imd.draw_2d_rect_tl(position, size, border_color)
     imd.draw_2d_rect_tl(box_position, box_size, box_color)
 
-    if focused && input_has_selection() {
+    if is_focused && input_has_selection() {
         lo := min(input_state.cursor, input_state.selection_start)
         hi := max(input_state.cursor, input_state.selection_start)
         lo_vis := max(lo, ss)
@@ -62,7 +62,7 @@ input_draw :: proc(position: [2]f32, size: [2]f32, focused: bool, text: string) 
 
     visible_text := text
 
-    if focused {
+    if is_focused {
         visible_text = text[ss:]
     }
 
@@ -71,7 +71,7 @@ input_draw :: proc(position: [2]f32, size: [2]f32, focused: bool, text: string) 
 
     imd.draw_2d_text_ml(text_position, visible_text, font, style.field_text.font_size, style.field_text.line_height, text_color, text_info, position.x + size.x)
 
-    if focused {
+    if is_focused {
         caret_text_info := imd.get_text_info(text[ss:input_state.cursor], font, style.field_text.font_size, style.field_text.line_height)
         caret_x := content_position.x + caret_text_info.size.x
 
@@ -79,57 +79,57 @@ input_draw :: proc(position: [2]f32, size: [2]f32, focused: bool, text: string) 
     }
 }
 
-input_text :: proc(label: string, buf: []u8, length: ^int) {
+input_text :: proc(label: string, buffer: []u8, length: ^int) {
     box := get_box()
     label_font := get_font(style.label_text.font_weight)
     label_text_info := imd.get_text_info(label, label_font, style.label_text.font_size, style.label_text.line_height)
 
     row_size, input_position, input_size, label_position := field_setup(box.cursor, get_box_row_width(box), label_text_info.size, 1)
 
-    id := rawptr(raw_data(buf))
-    focused, just_focused, just_unfocused := input_handle_mouse(id, input_position, input_size)
+    id := rawptr(raw_data(buffer))
+    is_focused, was_just_focused, was_just_unfocused := input_handle_mouse(id, input_position, input_size)
 
-    if just_focused {
-        resize(&input_state.buf, len(buf))
+    if was_just_focused {
+        resize(&input_state.buffer, len(buffer))
 
         copy_len := length^
 
-        copy(input_state.buf[:copy_len], buf[:copy_len])
-        input_state.buf_len = copy_len
+        copy(input_state.buffer[:copy_len], buffer[:copy_len])
+        input_state.buffer_len = copy_len
 
         font := get_font(style.field_text.font_weight)
         text_origin_x := get_rect_content_position(input_position, style.field_box.padding, style.field_box.border).x
 
-        input_state.cursor = input_cursor_at_x(string(input_state.buf[:copy_len]), font, style.field_text.font_size, text_origin_x, get_mouse_position().x)
+        input_state.cursor = input_cursor_at_x(string(input_state.buffer[:copy_len]), font, style.field_text.font_size, text_origin_x, get_mouse_position().x)
         input_state.selection_start = input_state.cursor
     }
 
-    if focused {
+    if is_focused {
         input_handle_keys()
 
         if len(get_text_input()) > 0 {
             input_insert_text(get_text_input())
         }
 
-        if was_key_pressed(.RETURN) || just_unfocused {
-            copy_len := input_state.buf_len
+        if was_key_pressed(.RETURN) || was_just_unfocused {
+            copy_len := input_state.buffer_len
 
-            copy(buf[:copy_len], input_state.buf[:copy_len])
+            copy(buffer[:copy_len], input_state.buffer[:copy_len])
             length^ = copy_len
 
             if was_key_pressed(.RETURN) {
                 unfocus_input()
-                focused = false
+                is_focused = false
             }
         } else if was_key_pressed(.ESCAPE) {
             unfocus_input()
-            focused = false
+            is_focused = false
         }
     }
 
-    text := focused ? string(input_state.buf[:input_state.buf_len]) : string(buf[:length^])
+    text := is_focused ? string(input_state.buffer[:input_state.buffer_len]) : string(buffer[:length^])
 
-    input_draw(input_position, input_size, focused, text)
+    input_draw(input_position, input_size, is_focused, text)
 
     if len(label) > 0 {
         imd.draw_2d_text_tl(label_position, label, label_font, style.label_text.font_size, style.label_text.line_height, style.label_color, label_text_info)
@@ -138,34 +138,32 @@ input_text :: proc(label: string, buf: []u8, length: ^int) {
     advance_cursor(row_size)
 }
 
-input_element :: proc($T: typeid, position: [2]f32, size: [2]f32, id: rawptr, value: f64, format: string) -> f64 where T == i32 || T == f32 {
-    focused, just_focused, _ := input_handle_mouse(id, position, size)
+input_element :: proc($T: typeid, position: [2]f32, size: [2]f32, id: rawptr, value: T, format: string) -> T where T == i32 || T == f32 {
+    is_focused, was_just_focused, _ := input_handle_mouse(id, position, size)
 
-    if just_focused {
-        input_state.value = value
-
-        resize(&input_state.buf, 32)
-
-        buf_str: string
-
+    if was_just_focused {
         when T == i32 {
-            buf_str = fmt.bprintf(input_state.buf[:], format, i64(value))
+            input_state.value_i = i64(value)
         } else {
-            buf_str = fmt.bprintf(input_state.buf[:], format, value)
+            input_state.value_f = f64(value)
         }
 
-        input_state.buf_len = len(buf_str)
+        resize(&input_state.buffer, 32)
+
+        buffer_str := fmt.bprintf(input_state.buffer[:], format, value)
+
+        input_state.buffer_len = len(buffer_str)
 
         font := get_font(style.field_text.font_weight)
         text_origin_x := get_rect_content_position(position, style.field_box.padding, style.field_box.border).x
 
-        input_state.cursor = input_cursor_at_x(buf_str, font, style.field_text.font_size, text_origin_x, get_mouse_position().x)
+        input_state.cursor = input_cursor_at_x(buffer_str, font, style.field_text.font_size, text_origin_x, get_mouse_position().x)
         input_state.selection_start = input_state.cursor
     }
 
     result := value
 
-    if focused {
+    if is_focused {
         input_handle_keys()
 
         if len(get_text_input()) > 0 {
@@ -174,21 +172,25 @@ input_element :: proc($T: typeid, position: [2]f32, size: [2]f32, id: rawptr, va
 
         if was_key_pressed(.RETURN) || was_key_pressed(.ESCAPE) {
             if was_key_pressed(.ESCAPE) {
-                result = input_state.value
+                when T == i32 {
+                    result = T(input_state.value_i)
+                } else {
+                    result = T(input_state.value_f)
+                }
             }
 
             unfocus_input()
-            focused = false
+            is_focused = false
         } else {
-            buf_str := string(input_state.buf[:input_state.buf_len])
+            buffer_str := string(input_state.buffer[:input_state.buffer_len])
 
             when T == i32 {
-                if v, ok := strconv.parse_i64(buf_str); ok {
-                    result = f64(v)
+                if v, ok := strconv.parse_i64(buffer_str); ok {
+                    result = T(v)
                 }
             } else {
-                if v, ok := strconv.parse_f64(buf_str); ok {
-                    result = v
+                if v, ok := strconv.parse_f64(buffer_str); ok {
+                    result = T(v)
                 }
             }
         }
@@ -197,17 +199,13 @@ input_element :: proc($T: typeid, position: [2]f32, size: [2]f32, id: rawptr, va
     text_buffer: [32]byte
     text: string
 
-    if focused {
-        text = string(input_state.buf[:input_state.buf_len])
+    if is_focused {
+        text = string(input_state.buffer[:input_state.buffer_len])
     } else {
-        when T == i32 {
-            text = fmt.bprintf(text_buffer[:], format, i64(result))
-        } else {
-            text = fmt.bprintf(text_buffer[:], format, result)
-        }
+        text = fmt.bprintf(text_buffer[:], format, result)
     }
 
-    input_draw(position, size, focused, text)
+    input_draw(position, size, is_focused, text)
 
     return result
 }
@@ -222,7 +220,7 @@ input_n :: proc($T: typeid, $N: int, label: string, value: ^[N]T, format: string
     for i in 0 ..< N {
         position := input_position + {(input_size.x + style.field_box.gap.x) * f32(i), 0}
 
-        value[i] = T(input_element(T, position, input_size, rawptr(&value[i]), f64(value[i]), format))
+        value[i] = input_element(T, position, input_size, rawptr(&value[i]), value[i], format)
     }
 
     if len(label) > 0 {

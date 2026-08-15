@@ -14,7 +14,7 @@ draw_checkbox :: proc(
 
     if !is_round {
         imd.draw_2d_rect(center, size, border_color)
-        imd.draw_2d_rect(center, get_rect_padding_space(size, inset_equal(border)), box_color)
+        imd.draw_2d_rect(center, get_rect_padding_space(size, make_inset(all = border)), box_color)
 
         if value {
             imd.draw_2d_rect(center, check_size, check_color)

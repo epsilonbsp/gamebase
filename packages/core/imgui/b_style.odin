@@ -78,8 +78,8 @@ get_action_color :: proc(action_state: Action_State, action_color: Action_Color)
 get_default_style :: proc() -> Style {
     return {
         window_box = {
-            border = inset_axial(2, 2),
-            padding = inset_axial(4, 4),
+            border = make_inset(all = 2),
+            padding = make_inset(all = 4),
             gap = {2, 2}
         },
         window_box_color = 0x1e1e1eff,
@@ -92,7 +92,7 @@ get_default_style :: proc() -> Style {
         },
         text_color = 0xffffffff,
 
-        button_padding = inset_axial(6, 3),
+        button_padding = make_inset(x = 6, y = 3),
         button_text = {
             font_size = 12,
             line_height = 18,
@@ -117,8 +117,8 @@ get_default_style :: proc() -> Style {
         label_color = 0xddccccff,
 
         field_box = {
-            border = inset_axial(1, 1),
-            padding = inset_axial(4, 4),
+            border = make_inset(all = 1),
+            padding = make_inset(all = 4),
             gap = {2, 2},
         },
         field_text = {
@@ -167,7 +167,7 @@ get_default_style :: proc() -> Style {
             active = 0xaa5050ff,
         },
 
-        accordion_padding = inset_axial(4, 4),
+        accordion_padding = make_inset(all = 4),
         accordion_text = {
             font_size = 12,
             line_height = 18,
@@ -184,14 +184,14 @@ get_default_style :: proc() -> Style {
             active = 0xffffffff,
         },
 
-        tree_head_padding = inset_axial(4, 1),
+        tree_head_padding = make_inset(x = 4, y = 1),
         tree_head_text = {
             font_size = 12,
             line_height = 18,
             font_weight = .Regular,
         },
         tree_body_box = {
-            padding = inset_custom(8, 0, 0, 4),
+            padding = make_inset(8, 0, 0, 4),
             gap = {2, 2}
         },
         tree_head_color = {

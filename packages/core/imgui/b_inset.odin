@@ -7,64 +7,16 @@ Inset :: struct {
     top: f32,
 }
 
-inset_left :: proc(left: f32) -> Inset {
-    return {left = left}
-}
-
-inset_right :: proc(right: f32) -> Inset {
-    return {right = right}
-}
-
-inset_bottom :: proc(bottom: f32) -> Inset {
-    return {bottom = bottom}
-}
-
-inset_top :: proc(top: f32) -> Inset {
-    return {top = top}
-}
-
-inset_equal :: proc(value: f32) -> Inset {
+make_inset :: proc(
+    left: f32 = 0, right: f32 = 0, bottom: f32 = 0, top: f32 = 0,
+    x: f32 = 0, y: f32 = 0,
+    all: f32 = 0,
+) -> Inset {
     return {
-        left = value,
-        right = value,
-        bottom = value,
-        top = value,
-    }
-}
-
-inset_axial :: proc(x: f32, y: f32) -> Inset {
-    return {
-        left = x,
-        right = x,
-        bottom = y,
-        top = y,
-    }
-}
-
-inset_xbt :: proc(x: f32, bottom: f32, top: f32) -> Inset {
-    return {
-        left = x,
-        right = x,
-        bottom = bottom,
-        top = top,
-    }
-}
-
-inset_lry :: proc(left: f32, right: f32, y: f32) -> Inset {
-    return {
-        left = left,
-        right = right,
-        bottom = y,
-        top = y,
-    }
-}
-
-inset_custom :: proc(left: f32, right: f32, bottom: f32, top: f32) -> Inset {
-    return {
-        left = left,
-        right = right,
-        bottom = bottom,
-        top = top,
+        left = left + x + all,
+        right = right + x + all,
+        bottom = bottom + y + all,
+        top = top + y + all,
     }
 }
 

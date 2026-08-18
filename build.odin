@@ -18,9 +18,68 @@ ASSETS_DIR_PATH :: "assets"
 FONTS_DIR_PATH :: ASSETS_DIR_PATH + "/fonts"
 
 TARGET_DIR_PATH :: "target"
+TEST_DIR_PATH :: "test"
 
 SDL_VERSION :: "release-3.4.2"
 SDL_DIR_PATH :: BUILD_VENDOR_DIR_PATH + "/sdl"
+
+run_odin :: proc(source_dir_path: string, exe_path: string, is_debug: bool = false) {
+    command: [dynamic]string
+    defer delete(command)
+
+    if is_debug {
+        append(&command,
+            "odin",
+            "run",
+            source_dir_path,
+            tool.odin_flag("out", exe_path),
+            tool.odin_flag("debug"),
+            tool.odin_flag_define("DEV_MODE", "true")
+        )
+    } else {
+        append(&command,
+            "odin",
+            "run",
+            source_dir_path,
+            tool.odin_flag("out", exe_path),
+        )
+
+        when ODIN_OS == .Windows {
+            append(&command, tool.odin_flag("subsystem", "windows"))
+        }
+    }
+
+    tool.run_command(..command[:])
+}
+
+build_odin :: proc(source_dir_path: string, exe_path: string, is_debug: bool = false) {
+    command: [dynamic]string
+    defer delete(command)
+
+    if is_debug {
+        append(&command,
+            "odin",
+            "build",
+            source_dir_path,
+            tool.odin_flag("out", exe_path),
+            tool.odin_flag("debug"),
+            tool.odin_flag_define("DEV_MODE", "true")
+        )
+    } else {
+        append(&command,
+            "odin",
+            "build",
+            source_dir_path,
+            tool.odin_flag("out", exe_path),
+        )
+
+        when ODIN_OS == .Windows {
+            append(&command, tool.odin_flag("subsystem", "windows"))
+        }
+    }
+
+    tool.run_command(..command[:])
+}
 
 validate_target :: proc(target: string) -> bool {
     switch target {
@@ -56,35 +115,7 @@ run_target :: proc(target: string, is_debug: bool = false) {
         return
     }
 
-    target_source_dir_path := get_target_source_dir_path(target)
-    target_exe_path := get_target_exe_path(target, EXE_BASE)
-
-    command: [dynamic]string
-    defer delete(command)
-
-    if is_debug {
-        append(&command,
-            "odin",
-            "run",
-            target_source_dir_path,
-            tool.odin_flag("out", target_exe_path),
-            tool.odin_flag("debug"),
-            tool.odin_flag_define("DEV_MODE", "true")
-        )
-    } else {
-        append(&command,
-            "odin",
-            "run",
-            target_source_dir_path,
-            tool.odin_flag("out", target_exe_path),
-        )
-
-        when ODIN_OS == .Windows {
-            append(&command, tool.odin_flag("subsystem", "windows"))
-        }
-    }
-
-    tool.run_command(..command[:])
+    run_odin(get_target_source_dir_path(target), get_target_exe_path(target, EXE_BASE), is_debug)
 }
 
 build_target :: proc(target: string, is_debug: bool = false) {
@@ -94,35 +125,7 @@ build_target :: proc(target: string, is_debug: bool = false) {
         return
     }
 
-    target_source_dir_path := get_target_source_dir_path(target)
-    target_exe_path := get_target_exe_path(target, EXE_BASE)
-
-    command: [dynamic]string
-    defer delete(command)
-
-    if is_debug {
-        append(&command,
-            "odin",
-            "build",
-            target_source_dir_path,
-            tool.odin_flag("out", target_exe_path),
-            tool.odin_flag("debug"),
-            tool.odin_flag_define("DEV_MODE", "true")
-        )
-    } else {
-        append(&command,
-            "odin",
-            "build",
-            target_source_dir_path,
-            tool.odin_flag("out", target_exe_path),
-        )
-
-        when ODIN_OS == .Windows {
-            append(&command, tool.odin_flag("subsystem", "windows"))
-        }
-    }
-
-    tool.run_command(..command[:])
+    build_odin(get_target_source_dir_path(target), get_target_exe_path(target, EXE_BASE), is_debug)
 }
 
 main :: proc() {
@@ -153,6 +156,17 @@ main :: proc() {
         run_target(target, true)
     case "build-debug":
         build_target(target, true)
+
+    case "test":
+        test_name := tool.get_cli_arg(1)
+
+        if test_name == "" {
+            fmt.println("ERROR: Usage: test <test_name>")
+
+            return
+        }
+
+        run_odin(tool.join_path(TEST_DIR_PATH, test_name), get_target_exe_path(target, test_name), true)
 
     case "build-sdl":
         if ODIN_OS != .Windows && ODIN_OS != .Linux {

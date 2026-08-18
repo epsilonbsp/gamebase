@@ -1,7 +1,6 @@
 package platform_sdl
 
 import hm "core:container/handle_map"
-import "core:strings"
 import sdl "vendor:sdl3"
 
 import platform "../.."
@@ -35,9 +34,9 @@ state: struct {
     current_music_stream: ^sdl.AudioStream,
 }
 
-init :: proc(relative_dir_path: string, content_dir_path: string, window: ^sdl.Window) {
-    state.relative_dir_path, _ = strings.clone(relative_dir_path)
-    state.content_dir_path, _ = strings.clone(content_dir_path)
+init :: proc(window: ^sdl.Window) {
+    set_relative_dir_path("")
+    set_content_dir_path("assets")
 
     state.window = window
     sdl.GetWindowSize(state.window, &state.window_size.x, &state.window_size.y)
@@ -62,7 +61,9 @@ init :: proc(relative_dir_path: string, content_dir_path: string, window: ^sdl.W
     state.music_volume = 1.0
 
     platform.get_relative_dir_path = get_relative_dir_path
+    platform.set_relative_dir_path = set_relative_dir_path
     platform.get_content_dir_path = get_content_dir_path
+    platform.set_content_dir_path = set_content_dir_path
     platform.get_pref_dir_path = get_pref_dir_path
     platform.read_file = read_file
     platform.write_file = write_file

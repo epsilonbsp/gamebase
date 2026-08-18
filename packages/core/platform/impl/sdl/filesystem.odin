@@ -9,8 +9,18 @@ get_relative_dir_path :: proc() -> string {
     return state.relative_dir_path
 }
 
+set_relative_dir_path :: proc(path: string) {
+    delete(state.relative_dir_path)
+    state.relative_dir_path, _ = strings.clone(path, context.allocator)
+}
+
 get_content_dir_path :: proc() -> string {
     return state.content_dir_path
+}
+
+set_content_dir_path :: proc(path: string) {
+    delete(state.content_dir_path)
+    state.content_dir_path, _ = strings.clone(path, context.allocator)
 }
 
 get_pref_dir_path :: proc(name: string) -> string {

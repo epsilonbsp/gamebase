@@ -230,7 +230,9 @@ Event :: struct {
 Sound_Handle :: distinct Handle
 
 get_relative_dir_path: proc() -> string
+set_relative_dir_path: proc(path: string)
 get_content_dir_path: proc() -> string
+set_content_dir_path: proc(path: string)
 get_pref_dir_path: proc(name: string) -> string
 read_file: proc(path: string, allocator: runtime.Allocator) -> ([]byte, bool)
 write_file: proc(path: string, data: []byte) -> bool

@@ -201,6 +201,8 @@ create_texture: proc() -> Texture_Handle
 delete_texture: proc(handle: Texture_Handle)
 write_texture_data: proc(handle: Texture_Handle, width: i32, height: i32, format: Texture_Format, data: []u8, generate_mipmaps: bool = false)
 update_texture_data: proc(handle: Texture_Handle, x: i32, y: i32, width: i32, height: i32, format: Texture_Format, data: []u8)
+get_texture_data: proc(handle: Texture_Handle, size: i32, data: rawptr, format: Texture_Format, mipmap_level: i32)
+generate_texture_mipmap: proc(handle: Texture_Handle)
 bind_texture: proc(handle: Texture_Handle, slot: u32)
 bind_image: proc(handle: Texture_Handle, unit: u32, access: Image_Access, format: Texture_Format)
 

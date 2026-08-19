@@ -148,6 +148,8 @@ set_shader_uniform :: proc(handle: renderer.Shader_Handle, name: string, data: r
     double_pointer := (^f64)(data)
 
     #partial switch loc.kind {
+    case .BOOL:
+        gl.ProgramUniform1iv(shader.id, loc.location, 1, int_pointer)
     case .INT:
         gl.ProgramUniform1iv(shader.id, loc.location, 1, int_pointer)
     case .INT_VEC2:

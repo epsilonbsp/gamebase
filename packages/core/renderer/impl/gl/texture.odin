@@ -85,7 +85,10 @@ write_texture_data :: proc(handle: renderer.Texture_Handle, width: i32, height: 
     levels: i32 = generate_mipmaps ? get_mip_level_count(width, height) : 1
 
     gl.TextureStorage2D(texture.id, levels, internal_format, width, height)
-    gl.TextureSubImage2D(texture.id, 0, 0, 0, width, height, gl_format, type, raw_data(data))
+
+    if len(data) > 0 {
+        gl.TextureSubImage2D(texture.id, 0, 0, 0, width, height, gl_format, type, raw_data(data))
+    }
 
     if generate_mipmaps {
         gl.GenerateTextureMipmap(texture.id)
@@ -102,6 +105,28 @@ update_texture_data :: proc(handle: renderer.Texture_Handle, x: i32, y: i32, wid
     _, gl_format, type := get_texture_format(format)
 
     gl.TextureSubImage2D(texture.id, 0, x, y, width, height, gl_format, type, raw_data(data))
+}
+
+get_texture_data :: proc(handle: renderer.Texture_Handle, size: i32, data: rawptr, format: renderer.Texture_Format, mipmap_level: i32) {
+    texture, ok := hm.get(&state.textures, handle)
+
+    if !ok {
+        return
+    }
+
+    _, gl_format, type := get_texture_format(format)
+
+    gl.GetTextureImage(texture.id, mipmap_level, gl_format, type, size, data);
+}
+
+generate_texture_mipmap :: proc(handle: renderer.Texture_Handle) {
+    texture, ok := hm.get(&state.textures, handle)
+
+    if !ok {
+        return
+    }
+
+    gl.GenerateTextureMipmap(texture.id)
 }
 
 bind_texture :: proc(handle: renderer.Texture_Handle, slot: u32) {

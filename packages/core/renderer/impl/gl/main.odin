@@ -52,6 +52,8 @@ init :: proc() {
     renderer.delete_texture = delete_texture
     renderer.write_texture_data = write_texture_data
     renderer.update_texture_data = update_texture_data
+    renderer.get_texture_data = get_texture_data
+    renderer.generate_texture_mipmap = generate_texture_mipmap
     renderer.bind_texture = bind_texture
     renderer.bind_image = bind_image
 

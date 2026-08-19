@@ -22,7 +22,7 @@ draw_3d_box_aa :: proc(position: [3]f32, size: [3]f32, color: u32, wire_color: u
     instance.shading = b32(shading)
 }
 
-draw_3d_box_o :: proc(position: [3]f32, size: [3]f32, rotation: glm.quat, color: u32, wire_color: u32 = 0, shading: bool = true) {
+draw_3d_box_o :: proc(position: [3]f32, size: [3]f32, rotation: quaternion128, color: u32, wire_color: u32 = 0, shading: bool = true) {
     instance := push_primitive_instance(.Box)
     instance.translation = position
     instance.rotation = rotation
@@ -63,7 +63,7 @@ draw_3d_capsule_aa :: proc(position: [3]f32, size: [2]f32, color: u32, wire_colo
     instance.shading = b32(shading)
 }
 
-draw_3d_capsule_o :: proc(position: [3]f32, size: [2]f32, rotation: glm.quat, color: u32, wire_color: u32 = 0, shading: bool = true) {
+draw_3d_capsule_o :: proc(position: [3]f32, size: [2]f32, rotation: quaternion128, color: u32, wire_color: u32 = 0, shading: bool = true) {
     instance := push_primitive_instance(.Capsule)
     instance.translation = position
     instance.rotation = rotation
@@ -95,7 +95,7 @@ draw_3d_cylinder_aa :: proc(position: [3]f32, size: [2]f32, color: u32, wire_col
     instance.shading = b32(shading)
 }
 
-draw_3d_cylinder_o :: proc(position: [3]f32, size: [2]f32, rotation: glm.quat, color: u32, wire_color: u32 = 0, shading: bool = true) {
+draw_3d_cylinder_o :: proc(position: [3]f32, size: [2]f32, rotation: quaternion128, color: u32, wire_color: u32 = 0, shading: bool = true) {
     instance := push_primitive_instance(.Cylinder)
     instance.translation = position
     instance.rotation = rotation
@@ -125,7 +125,7 @@ draw_3d_cone_aa :: proc(position: [3]f32, size: [2]f32, color: u32, wire_color: 
     instance.shading = b32(shading)
 }
 
-draw_3d_cone_o :: proc(position: [3]f32, size: [2]f32, rotation: glm.quat, color: u32, wire_color: u32 = 0, shading: bool = true) {
+draw_3d_cone_o :: proc(position: [3]f32, size: [2]f32, rotation: quaternion128, color: u32, wire_color: u32 = 0, shading: bool = true) {
     instance := push_primitive_instance(.Cone)
     instance.translation = position
     instance.rotation = rotation
@@ -156,7 +156,7 @@ draw_3d_cone_frustum_aa :: proc(position: [3]f32, size: [2]f32, top_radius: f32,
     instance.shading = b32(shading)
 }
 
-draw_3d_cone_frustum_o :: proc(position: [3]f32, size: [2]f32, top_radius: f32, rotation: glm.quat, color: u32, wire_color: u32 = 0, shading: bool = true) {
+draw_3d_cone_frustum_o :: proc(position: [3]f32, size: [2]f32, top_radius: f32, rotation: quaternion128, color: u32, wire_color: u32 = 0, shading: bool = true) {
     instance := push_primitive_instance(.Cone_Frustum)
     instance.translation = position
     instance.rotation = rotation

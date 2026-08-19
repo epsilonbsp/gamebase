@@ -10,7 +10,7 @@ WIRE_INSTANCE_CAP :: 1024
 
 Wire_Instance :: struct {
     translation: [3]f32,
-    rotation: glm.quat,
+    rotation: quaternion128,
     scale: [3]f32,
     radius: f32,
     color: u32,

@@ -16,7 +16,7 @@ PRIMITIVE_SPECULAR_SHINE :: 32.0
 
 Primitive_Instance :: struct {
     translation: [3]f32,
-    rotation: glm.quat,
+    rotation: quaternion128,
     scale: [3]f32,
     radius: f32,
     color: u32,

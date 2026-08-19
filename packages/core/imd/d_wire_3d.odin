@@ -18,7 +18,7 @@ draw_3d_wire_box_aa :: proc(position: [3]f32, size: [3]f32, color: u32) {
     instance.color = color
 }
 
-draw_3d_wire_box_o :: proc(position: [3]f32, size: [3]f32, rotation: glm.quat, color: u32) {
+draw_3d_wire_box_o :: proc(position: [3]f32, size: [3]f32, rotation: quaternion128, color: u32) {
     instance := push_wire_instance(.Box)
     instance.translation = position
     instance.rotation = rotation
@@ -51,7 +51,7 @@ draw_3d_wire_capsule_aa :: proc(position: [3]f32, size: [2]f32, color: u32) {
     instance.color = color
 }
 
-draw_3d_wire_capsule_o :: proc(position: [3]f32, size: [2]f32, rotation: glm.quat, color: u32) {
+draw_3d_wire_capsule_o :: proc(position: [3]f32, size: [2]f32, rotation: quaternion128, color: u32) {
     instance := push_wire_instance(.Capsule)
     instance.translation = position
     instance.rotation = rotation
@@ -77,7 +77,7 @@ draw_3d_wire_cylinder_aa :: proc(position: [3]f32, size: [2]f32, color: u32) {
     instance.color = color
 }
 
-draw_3d_wire_cylinder_o :: proc(position: [3]f32, size: [2]f32, rotation: glm.quat, color: u32) {
+draw_3d_wire_cylinder_o :: proc(position: [3]f32, size: [2]f32, rotation: quaternion128, color: u32) {
     instance := push_wire_instance(.Cylinder)
     instance.translation = position
     instance.rotation = rotation
@@ -101,7 +101,7 @@ draw_3d_wire_cone_aa :: proc(position: [3]f32, size: [2]f32, color: u32) {
     instance.color = color
 }
 
-draw_3d_wire_cone_o :: proc(position: [3]f32, size: [2]f32, rotation: glm.quat, color: u32) {
+draw_3d_wire_cone_o :: proc(position: [3]f32, size: [2]f32, rotation: quaternion128, color: u32) {
     instance := push_wire_instance(.Cone)
     instance.translation = position
     instance.rotation = rotation
@@ -126,7 +126,7 @@ draw_3d_wire_cone_frustum_aa :: proc(position: [3]f32, size: [2]f32, top_radius:
     instance.color = color
 }
 
-draw_3d_wire_cone_frustum_o :: proc(position: [3]f32, size: [2]f32, top_radius: f32, rotation: glm.quat, color: u32) {
+draw_3d_wire_cone_frustum_o :: proc(position: [3]f32, size: [2]f32, top_radius: f32, rotation: quaternion128, color: u32) {
     instance := push_wire_instance(.Cone_Frustum)
     instance.translation = position
     instance.rotation = rotation

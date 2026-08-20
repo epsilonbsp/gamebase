@@ -7,12 +7,12 @@ init :: proc() {
         {
             load_type = .Data,
             type = "vertex",
-            data = #load("base_default/base_default.vs"),
+            data = #load("base_default/base_default.vs.glsl"),
         },
         {
             load_type = .Data,
             type = "fragment",
-            data = #load("base_default/base_default.fs"),
+            data = #load("base_default/base_default.fs.glsl"),
         }
     )
 
@@ -20,12 +20,12 @@ init :: proc() {
         {
             load_type = .Data,
             type = "vertex",
-            data = #load("base_grid/base_grid.vs"),
+            data = #load("base_grid/base_grid.vs.glsl"),
         },
         {
             load_type = .Data,
             type = "fragment",
-            data = #load("base_grid/base_grid.fs"),
+            data = #load("base_grid/base_grid.fs.glsl"),
         }
     )
 
@@ -33,12 +33,12 @@ init :: proc() {
         {
             load_type = .Data,
             type = "vertex",
-            data = #load("primitive/primitive.vs"),
+            data = #load("primitive/primitive.vs.glsl"),
         },
         {
             load_type = .Data,
             type = "fragment",
-            data = #load("primitive/primitive.fs"),
+            data = #load("primitive/primitive.fs.glsl"),
         }
     )
 
@@ -46,17 +46,17 @@ init :: proc() {
         {
             load_type = .Data,
             type = "vertex",
-            data = #load("wire/wire.vs"),
+            data = #load("wire/wire.vs.glsl"),
         },
         {
             load_type = .Data,
             type = "geometry",
-            data = #load("wire/wire.gs"),
+            data = #load("wire/wire.gs.glsl"),
         },
         {
             load_type = .Data,
             type = "fragment",
-            data = #load("wire/wire.fs"),
+            data = #load("wire/wire.fs.glsl"),
         }
     )
 }

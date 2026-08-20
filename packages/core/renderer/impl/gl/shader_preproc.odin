@@ -161,17 +161,17 @@ preprocess_shader_and_write :: proc(source_path: string, output_dir_path: string
     get_shader_file_extension :: proc(type: gl.Shader_Type) -> string {
         #partial switch type {
         case .VERTEX_SHADER:
-            return "vs"
+            return "vs.glsl"
         case .FRAGMENT_SHADER:
-            return "fs"
+            return "fs.glsl"
         case .GEOMETRY_SHADER:
-            return "gs"
+            return "gs.glsl"
         case .COMPUTE_SHADER:
-            return "cs"
+            return "cs.glsl"
         case .TESS_EVALUATION_SHADER:
-            return "tes"
+            return "tes.glsl"
         case .TESS_CONTROL_SHADER:
-            return "tec"
+            return "tec.glsl"
         case:
             return ""
         }

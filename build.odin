@@ -130,7 +130,12 @@ run_target :: proc(target: string, is_debug: bool = false) {
         return
     }
 
-    run_odin(get_target_source_dir_path(target), get_target_exe_path(target, EXE_BASE), is_debug)
+    switch target {
+    case "sdl_gl":
+        run_odin(get_target_source_dir_path(target), get_target_exe_path(target, EXE_BASE), is_debug)
+    case:
+        fmt.printfln("ERROR: '%s' target cannot be run", target)
+    }
 }
 
 build_target :: proc(target: string, is_debug: bool = false) {

@@ -1,18 +1,18 @@
 package renderer_webgl
 
 import hm "core:container/handle_map"
-import gl "vendor:OpenGL"
+import gl "vendor:wasm/WebGL"
 
 import renderer "../.."
 
 Vertex_Spec :: struct {
     handle: renderer.Vertex_Spec_Handle,
-    id: u32,
-    index_type: u32,
+    id: gl.VertexArrayObject,
+    index_type: gl.Enum,
     index_size: u32,
 }
 
-get_vertex_attribute_type :: proc(type: renderer.Vertex_Attribute_Type) -> u32 {
+get_vertex_attribute_type :: proc(type: renderer.Vertex_Attribute_Type) -> gl.Enum {
     switch type {
     case .Int, .Int_Vec2, .Int_Vec3, .Int_Vec4:
         return gl.INT
@@ -21,13 +21,13 @@ get_vertex_attribute_type :: proc(type: renderer.Vertex_Attribute_Type) -> u32 {
     case .Float, .Float_Vec2, .Float_Vec3, .Float_Vec4:
         return gl.FLOAT
     case .Double, .Double_Vec2, .Double_Vec3, .Double_Vec4:
-        return gl.DOUBLE
+        panic("double precision vertex attributes are not supported on WebGL")
     case:
         return 0
     }
 }
 
-get_vertex_attribute_size :: proc(type: renderer.Vertex_Attribute_Type) -> i32 {
+get_vertex_attribute_size :: proc(type: renderer.Vertex_Attribute_Type) -> int {
     switch type {
     case .Int, .Uint, .Float, .Double:
         return 1
@@ -53,7 +53,7 @@ get_vertex_divisor :: proc(divisor: renderer.Vertex_Divisor) -> u32 {
     }
 }
 
-get_index_type :: proc(type: renderer.Index_Type) -> u32 {
+get_index_type :: proc(type: renderer.Index_Type) -> gl.Enum {
     switch type {
     case .U16:
         return gl.UNSIGNED_SHORT
@@ -82,36 +82,39 @@ create_vertex_spec :: proc(vertex_buffer_descs: []renderer.Vertex_Buffer_Desc, i
 
     vertex_spec: Vertex_Spec
 
-    gl.CreateVertexArrays(1, &vertex_spec.id)
+    vertex_spec.id = gl.CreateVertexArray()
 
-    attribute_index: u32
+    gl.BindVertexArray(vertex_spec.id)
 
-    for vertex_buffer_desc, vertex_buffer_index in vertex_buffer_descs {
+    attribute_index: i32
+
+    for vertex_buffer_desc in vertex_buffer_descs {
         vertex_buffer, ok := hm.get(&state.buffers, vertex_buffer_desc.handle)
 
         if !ok {
             continue
         }
 
-        gl.VertexArrayVertexBuffer(vertex_spec.id, u32(vertex_buffer_index), vertex_buffer.id, 0, i32(vertex_buffer_desc.layout.stride))
-        gl.VertexArrayBindingDivisor(vertex_spec.id, u32(vertex_buffer_index), get_vertex_divisor(vertex_buffer_desc.divisor))
+        gl.BindBuffer(gl.ARRAY_BUFFER, vertex_buffer.id)
+
+        divisor := get_vertex_divisor(vertex_buffer_desc.divisor)
 
         for attribute in vertex_buffer_desc.layout.attributes {
             type := get_vertex_attribute_type(attribute.type)
             size := get_vertex_attribute_size(attribute.type)
 
-            gl.EnableVertexArrayAttrib(vertex_spec.id, attribute_index)
+            gl.EnableVertexAttribArray(attribute_index)
 
             switch type {
             case gl.INT, gl.UNSIGNED_INT:
-                gl.VertexArrayAttribIFormat(vertex_spec.id, attribute_index, size, type, attribute.offset)
+                gl.VertexAttribIPointer(attribute_index, size, type, int(vertex_buffer_desc.layout.stride), uintptr(attribute.offset))
             case gl.FLOAT:
-                gl.VertexArrayAttribFormat(vertex_spec.id, attribute_index, size, type, false, attribute.offset)
-            case gl.DOUBLE:
-                gl.VertexArrayAttribLFormat(vertex_spec.id, attribute_index, size, type, attribute.offset)
+                gl.VertexAttribPointer(attribute_index, size, type, false, int(vertex_buffer_desc.layout.stride), uintptr(attribute.offset))
+            case:
+                panic("unsupported vertex attribute type on WebGL")
             }
 
-            gl.VertexArrayAttribBinding(vertex_spec.id, attribute_index, u32(vertex_buffer_index))
+            gl.VertexAttribDivisor(u32(attribute_index), divisor)
 
             attribute_index += 1
         }
@@ -123,7 +126,7 @@ create_vertex_spec :: proc(vertex_buffer_descs: []renderer.Vertex_Buffer_Desc, i
         vertex_spec.index_type = get_index_type(index_buffer_desc.type)
         vertex_spec.index_size = get_index_size(index_buffer_desc.type)
 
-        gl.VertexArrayElementBuffer(vertex_spec.id, index_buffer.id)
+        gl.BindBuffer(gl.ELEMENT_ARRAY_BUFFER, index_buffer.id)
     }
 
     handle, _ := hm.add(&state.vertex_specs, vertex_spec)
@@ -138,7 +141,7 @@ delete_vertex_spec :: proc(handle: renderer.Vertex_Spec_Handle) {
         return
     }
 
-    gl.DeleteVertexArrays(1, &vertex_spec.id)
+    gl.DeleteVertexArray(vertex_spec.id)
 
     hm.remove(&state.vertex_specs, handle)
 }

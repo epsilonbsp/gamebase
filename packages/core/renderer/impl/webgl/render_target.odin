@@ -1,13 +1,13 @@
 package renderer_webgl
 
 import hm "core:container/handle_map"
-import gl "vendor:OpenGL"
+import gl "vendor:wasm/WebGL"
 
 import renderer "../.."
 
 Render_Target :: struct {
     handle: renderer.Render_Target_Handle,
-    id: u32,
+    id: gl.Framebuffer,
     color_textures: [dynamic]renderer.Texture_Handle,
     depth_texture: renderer.Texture_Handle,
 }
@@ -15,7 +15,9 @@ Render_Target :: struct {
 create_render_target :: proc(desc: renderer.Render_Target_Desc) -> renderer.Render_Target_Handle {
     render_target: Render_Target
 
-    gl.CreateFramebuffers(1, &render_target.id)
+    render_target.id = gl.CreateFramebuffer()
+
+    gl.BindFramebuffer(gl.FRAMEBUFFER, render_target.id)
 
     for format, i in desc.color_formats {
         color_texture := create_texture()
@@ -28,8 +30,9 @@ create_render_target :: proc(desc: renderer.Render_Target_Desc) -> renderer.Rend
 
         internal_format, _, _ := get_texture_format(format)
 
-        gl.TextureStorage2D(texture.id, 1, internal_format, desc.width, desc.height)
-        gl.NamedFramebufferTexture(render_target.id, gl.COLOR_ATTACHMENT0 + u32(i), texture.id, 0)
+        gl.BindTexture(gl.TEXTURE_2D, texture.id)
+        gl.TexStorage2D(gl.TEXTURE_2D, 1, internal_format, desc.width, desc.height)
+        gl.FramebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + gl.Enum(i), gl.TEXTURE_2D, texture.id, 0)
 
         append(&render_target.color_textures, color_texture)
     }
@@ -40,12 +43,14 @@ create_render_target :: proc(desc: renderer.Render_Target_Desc) -> renderer.Rend
         depth_texture, dok := hm.get(&state.textures, render_target.depth_texture)
 
         if dok {
+            gl.BindTexture(gl.TEXTURE_2D, depth_texture.id)
+
             if desc.has_stencil {
-                gl.TextureStorage2D(depth_texture.id, 1, gl.DEPTH24_STENCIL8, desc.width, desc.height)
-                gl.NamedFramebufferTexture(render_target.id, gl.DEPTH_STENCIL_ATTACHMENT, depth_texture.id, 0)
+                gl.TexStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH24_STENCIL8, desc.width, desc.height)
+                gl.FramebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.TEXTURE_2D, depth_texture.id, 0)
             } else {
-                gl.TextureStorage2D(depth_texture.id, 1, gl.DEPTH_COMPONENT24, desc.width, desc.height)
-                gl.NamedFramebufferTexture(render_target.id, gl.DEPTH_ATTACHMENT, depth_texture.id, 0)
+                gl.TexStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, desc.width, desc.height)
+                gl.FramebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth_texture.id, 0)
             }
         }
     }
@@ -62,7 +67,7 @@ delete_render_target :: proc(handle: renderer.Render_Target_Handle) {
         return
     }
 
-    gl.DeleteFramebuffers(1, &render_target.id)
+    gl.DeleteFramebuffer(render_target.id)
 
     for color_texture in render_target.color_textures {
         delete_texture(color_texture)
@@ -81,7 +86,7 @@ bind_render_target :: proc(handle: renderer.Render_Target_Handle) {
     render_target, ok := hm.get(&state.render_targets, handle)
 
     if !ok {
-        gl.BindFramebuffer(gl.FRAMEBUFFER, 0)
+        gl.BindFramebuffer(gl.FRAMEBUFFER, {})
 
         return
     }

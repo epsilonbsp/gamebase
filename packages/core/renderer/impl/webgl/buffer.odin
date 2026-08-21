@@ -1,16 +1,16 @@
 package renderer_webgl
 
 import hm "core:container/handle_map"
-import gl "vendor:OpenGL"
+import gl "vendor:wasm/WebGL"
 
 import renderer "../.."
 
 Buffer :: struct {
     handle: renderer.Buffer_Handle,
-    id: u32,
+    id: gl.Buffer,
 }
 
-get_buffer_usage :: proc(usage: renderer.Buffer_Usage) -> u32 {
+get_buffer_usage :: proc(usage: renderer.Buffer_Usage) -> gl.Enum {
     switch usage {
     case .Static:
         return gl.STATIC_DRAW
@@ -26,7 +26,7 @@ get_buffer_usage :: proc(usage: renderer.Buffer_Usage) -> u32 {
 create_buffer :: proc() -> renderer.Buffer_Handle {
     buffer: Buffer
 
-    gl.CreateBuffers(1, &buffer.id)
+    buffer.id = gl.CreateBuffer()
 
     handle, _ := hm.add(&state.buffers, buffer)
 
@@ -40,7 +40,7 @@ delete_buffer :: proc(handle: renderer.Buffer_Handle) {
         return
     }
 
-    gl.DeleteBuffers(1, &buffer.id)
+    gl.DeleteBuffer(buffer.id)
 
     hm.remove(&state.buffers, handle)
 }
@@ -52,7 +52,8 @@ write_buffer_data :: proc(handle: renderer.Buffer_Handle, size: int, data: rawpt
         return
     }
 
-    gl.NamedBufferData(buffer.id, size, data, get_buffer_usage(usage))
+    gl.BindBuffer(gl.COPY_WRITE_BUFFER, buffer.id)
+    gl.BufferData(gl.COPY_WRITE_BUFFER, size, data, get_buffer_usage(usage))
 }
 
 update_buffer_data :: proc(handle: renderer.Buffer_Handle, offset: int, size: int, data: rawptr) {
@@ -62,7 +63,8 @@ update_buffer_data :: proc(handle: renderer.Buffer_Handle, offset: int, size: in
         return
     }
 
-    gl.NamedBufferSubData(buffer.id, offset, size, data)
+    gl.BindBuffer(gl.COPY_WRITE_BUFFER, buffer.id)
+    gl.BufferSubData(gl.COPY_WRITE_BUFFER, uintptr(offset), size, data)
 }
 
 bind_uniform_buffer :: proc(handle: renderer.Buffer_Handle, binding: u32) {
@@ -72,15 +74,9 @@ bind_uniform_buffer :: proc(handle: renderer.Buffer_Handle, binding: u32) {
         return
     }
 
-    gl.BindBufferBase(gl.UNIFORM_BUFFER, binding, buffer.id)
+    gl.BindBufferBase(gl.UNIFORM_BUFFER, i32(binding), buffer.id)
 }
 
 bind_storage_buffer :: proc(handle: renderer.Buffer_Handle, binding: u32) {
-    buffer, ok := hm.get(&state.buffers, handle)
-
-    if !ok {
-        return
-    }
-
-    gl.BindBufferBase(gl.SHADER_STORAGE_BUFFER, binding, buffer.id)
+    panic("bind_storage_buffer() is not supported on WebGL")
 }

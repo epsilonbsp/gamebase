@@ -1,10 +1,10 @@
 package renderer_webgl
 
-import gl "vendor:OpenGL"
+import gl "vendor:wasm/WebGL"
 
 import renderer "../.."
 
-get_stencil_op :: proc(op: renderer.Stencil_Op) -> u32 {
+get_stencil_op :: proc(op: renderer.Stencil_Op) -> gl.Enum {
     switch op {
     case .Keep:
         return gl.KEEP
@@ -27,7 +27,7 @@ get_stencil_op :: proc(op: renderer.Stencil_Op) -> u32 {
     }
 }
 
-get_stencil_func :: proc(func: renderer.Stencil_Func) -> u32 {
+get_stencil_func :: proc(func: renderer.Stencil_Func) -> gl.Enum {
     switch func {
     case .Never:
         return gl.NEVER
@@ -59,17 +59,17 @@ clear :: proc(color: Maybe([4]f32) = nil, depth: Maybe(f32) = nil, stencil: Mayb
 
     if c, ok := color.(([4]f32)); ok {
         gl.ClearColor(c.x, c.y, c.z, c.w)
-        bits |= gl.COLOR_BUFFER_BIT
+        bits |= u32(gl.COLOR_BUFFER_BIT)
     }
 
     if d, ok := depth.(f32); ok {
-        gl.ClearDepthf(d)
-        bits |= gl.DEPTH_BUFFER_BIT
+        gl.ClearDepth(d)
+        bits |= u32(gl.DEPTH_BUFFER_BIT)
     }
 
     if s, ok := stencil.(i32); ok {
         gl.ClearStencil(s)
-        bits |= gl.STENCIL_BUFFER_BIT
+        bits |= u32(gl.STENCIL_BUFFER_BIT)
     }
 
     if bits != 0 {

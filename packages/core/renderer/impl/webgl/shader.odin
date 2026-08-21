@@ -2,76 +2,79 @@ package renderer_webgl
 
 import hm "core:container/handle_map"
 import "core:fmt"
-import "core:os"
+import "core:mem"
 import "core:strings"
-import gl "vendor:OpenGL"
+import glm "core:math/linalg/glsl"
+import gl "vendor:wasm/WebGL"
 
 import renderer "../.."
 
+Uniform_Info :: struct {
+    location: i32,
+    kind: gl.Enum,
+    size: int,
+}
+
 Shader :: struct {
     handle: renderer.Shader_Handle,
-    id: u32,
-    uniforms: gl.Uniforms,
+    id: gl.Program,
+    uniforms: map[string]Uniform_Info,
 }
 
-get_shader_type :: proc(type: string) -> gl.Shader_Type {
-    switch type {
-    case "vertex":
-        return .VERTEX_SHADER
-    case "fragment":
-        return .FRAGMENT_SHADER
-    case "compute":
-        return .COMPUTE_SHADER
-    case "geometry":
-        return .GEOMETRY_SHADER
-    case "tess_control":
-        return .TESS_CONTROL_SHADER
-    case "tess_evaluation":
-        return .TESS_EVALUATION_SHADER
-    case:
-        return .NONE
+get_uniforms_from_program :: proc(program: gl.Program) -> map[string]Uniform_Info {
+    uniforms := make(map[string]Uniform_Info)
+
+    count := int(gl.GetProgramParameter(program, gl.ACTIVE_UNIFORMS))
+    name_buf: [256]byte
+
+    for i in 0 ..< count {
+        info := gl.GetActiveUniform(program, u32(i), name_buf[:])
+        name := info.name
+
+        if strings.has_suffix(name, "[0]") {
+            name = name[:len(name) - 3]
+        }
+
+        location := gl.GetUniformLocation(program, name)
+
+        if location < 0 {
+            continue
+        }
+
+        uniforms[strings.clone(name)] = {location = location, kind = info.type, size = info.size}
     }
+
+    return uniforms
 }
 
-load_shader_from_spec :: proc(spec: renderer.Shader_Spec) -> (program_id: u32, ok: bool) {
-    shader_ids := make([dynamic]u32, 0, len(spec.sources))
-    defer delete(shader_ids)
-
-    defer for id in shader_ids {
-        gl.DeleteShader(id)
-    }
+load_shader_from_spec :: proc(spec: renderer.Shader_Spec) -> (program: gl.Program, ok: bool) {
+    vs_source: string
+    fs_source: string
 
     for source in spec.sources {
-        type := get_shader_type(source.type)
-
-        if type == .NONE {
-            fmt.println("ERROR: '%s' is not a valid shader type", source.type)
-
-            return
-        }
-
-        shader_id: u32
-
         if source.load_type == .Path {
-            data, err := os.read_entire_file(source.path, context.allocator)
-
-            if err != nil {
-                fmt.printfln("ERROR: Failed to open shader source: '%s'", source.path)
-
-                return
-            }
-
-            defer delete(data)
-
-            shader_id = gl.compile_shader_from_source(string(data), type) or_return
-        } else if source.load_type == .Data {
-            shader_id = gl.compile_shader_from_source(string(source.data), type) or_return
+            panic("loading shader source from a file path is not supported on WebGL")
         }
 
-        append(&shader_ids, shader_id)
+        text := string(source.data)
+
+        switch source.type {
+        case "vertex":
+            vs_source = text
+        case "fragment":
+            fs_source = text
+        case:
+            panic("unsupported shader type on WebGL (only vertex/fragment are available)")
+        }
     }
 
-    return gl.create_and_link_program(shader_ids[:])
+    if vs_source == "" || fs_source == "" {
+        fmt.println("ERROR: shader spec is missing a vertex or fragment source")
+
+        return {}, false
+    }
+
+    return gl.CreateProgramFromStrings({vs_source}, {fs_source})
 }
 
 load_shader :: proc(key: string) -> renderer.Shader_Handle {
@@ -88,15 +91,12 @@ load_shader :: proc(key: string) -> renderer.Shader_Handle {
     shader.id, ok = load_shader_from_spec(spec)
 
     if !ok {
-        err, _ := gl.get_last_error_message()
-
         fmt.printfln("ERROR: Failed to load shader: '%s'", key)
-        fmt.println(err)
 
         return {}
     }
 
-    shader.uniforms = gl.get_uniforms_from_program(shader.id)
+    shader.uniforms = get_uniforms_from_program(shader.id)
 
     handle, _ := hm.add(&state.shaders, shader)
 
@@ -110,6 +110,7 @@ unload_shader :: proc(handle: renderer.Shader_Handle) {
         return
     }
 
+    delete(shader.uniforms)
     gl.DeleteProgram(shader.id)
 
     hm.remove(&state.shaders, handle)
@@ -142,99 +143,52 @@ set_shader_uniform :: proc(handle: renderer.Shader_Handle, name: string, data: r
         return
     }
 
-    int_pointer := (^i32)(data)
-    uint_pointer := (^u32)(data)
-    float_pointer := (^f32)(data)
-    double_pointer := (^f64)(data)
+    gl.UseProgram(shader.id)
 
-    #partial switch loc.kind {
-    case .BOOL:
-        gl.ProgramUniform1iv(shader.id, loc.location, 1, int_pointer)
-    case .INT:
-        gl.ProgramUniform1iv(shader.id, loc.location, 1, int_pointer)
-    case .INT_VEC2:
-        gl.ProgramUniform2iv(shader.id, loc.location, 1, int_pointer)
-    case .INT_VEC3:
-        gl.ProgramUniform3iv(shader.id, loc.location, 1, int_pointer)
-    case .INT_VEC4:
-        gl.ProgramUniform4iv(shader.id, loc.location, 1, int_pointer)
-    case .UNSIGNED_INT:
-        gl.ProgramUniform1uiv(shader.id, loc.location, 1, uint_pointer)
-    case .UNSIGNED_INT_VEC2:
-        gl.ProgramUniform2uiv(shader.id, loc.location, 1, uint_pointer)
-    case .UNSIGNED_INT_VEC3:
-        gl.ProgramUniform3uiv(shader.id, loc.location, 1, uint_pointer)
-    case .UNSIGNED_INT_VEC4:
-        gl.ProgramUniform4uiv(shader.id, loc.location, 1, uint_pointer)
-    case .FLOAT:
-        gl.ProgramUniform1fv(shader.id, loc.location, 1, float_pointer)
-    case .FLOAT_VEC2:
-        gl.ProgramUniform2fv(shader.id, loc.location, 1, float_pointer)
-    case .FLOAT_VEC3:
-        gl.ProgramUniform3fv(shader.id, loc.location, 1, float_pointer)
-    case .FLOAT_VEC4:
-        gl.ProgramUniform4fv(shader.id, loc.location, 1, float_pointer)
-    case .FLOAT_MAT2:
-        gl.ProgramUniformMatrix2fv(shader.id, loc.location, 1, false, float_pointer)
-    case .FLOAT_MAT3:
-        gl.ProgramUniformMatrix3fv(shader.id, loc.location, 1, false, float_pointer)
-    case .FLOAT_MAT4:
-        gl.ProgramUniformMatrix4fv(shader.id, loc.location, 1, false, float_pointer)
-    case .DOUBLE:
-        gl.ProgramUniform1dv(shader.id, loc.location, 1, double_pointer)
-    case .DOUBLE_VEC2:
-        gl.ProgramUniform2dv(shader.id, loc.location, 1, double_pointer)
-    case .DOUBLE_VEC3:
-        gl.ProgramUniform3dv(shader.id, loc.location, 1, double_pointer)
-    case .DOUBLE_VEC4:
-        gl.ProgramUniform4dv(shader.id, loc.location, 1, double_pointer)
-    case .SAMPLER_2D:
-        gl.ProgramUniform1iv(shader.id, loc.location, loc.size, int_pointer)
+    switch loc.kind {
+    case gl.BOOL, gl.INT:
+        gl.Uniform1iv(loc.location, mem.slice_ptr((^i32)(data), 1))
+    case gl.INT_VEC2:
+        gl.Uniform2iv(loc.location, mem.slice_ptr((^glm.ivec2)(data), 1))
+    case gl.INT_VEC3:
+        gl.Uniform3iv(loc.location, mem.slice_ptr((^glm.ivec3)(data), 1))
+    case gl.INT_VEC4:
+        gl.Uniform4iv(loc.location, mem.slice_ptr((^glm.ivec4)(data), 1))
+    case gl.UNSIGNED_INT:
+        gl.Uniform1uiv(loc.location, (^u32)(data)^)
+    case gl.UNSIGNED_INT_VEC2:
+        gl.Uniform2uiv(loc.location, (^glm.uvec2)(data)^)
+    case gl.UNSIGNED_INT_VEC3:
+        gl.Uniform3uiv(loc.location, (^glm.uvec3)(data)^)
+    case gl.UNSIGNED_INT_VEC4:
+        gl.Uniform4uiv(loc.location, (^glm.uvec4)(data)^)
+    case gl.FLOAT:
+        gl.Uniform1fv(loc.location, mem.slice_ptr((^f32)(data), 1))
+    case gl.FLOAT_VEC2:
+        gl.Uniform2fv(loc.location, mem.slice_ptr((^glm.vec2)(data), 1))
+    case gl.FLOAT_VEC3:
+        gl.Uniform3fv(loc.location, mem.slice_ptr((^glm.vec3)(data), 1))
+    case gl.FLOAT_VEC4:
+        gl.Uniform4fv(loc.location, mem.slice_ptr((^glm.vec4)(data), 1))
+    case gl.FLOAT_MAT2:
+        gl.UniformMatrix2fv(loc.location, (^glm.mat2)(data)^)
+    case gl.FLOAT_MAT3:
+        gl.UniformMatrix3fv(loc.location, (^glm.mat3)(data)^)
+    case gl.FLOAT_MAT4:
+        gl.UniformMatrix4fv(loc.location, (^glm.mat4)(data)^)
+    case gl.SAMPLER_2D:
+        gl.Uniform1iv(loc.location, mem.slice_ptr((^i32)(data), loc.size))
     }
 }
 
 dispatch_shader_compute :: proc(group_count_x: i32, group_count_y: i32, group_count_z: i32) {
-    gl.DispatchCompute(u32(group_count_x), u32(group_count_y), u32(group_count_z))
-    gl.MemoryBarrier(gl.ALL_BARRIER_BITS)
+    panic("dispatch_shader_compute() is not supported on WebGL")
 }
 
 get_shader_uniform_block_binding :: proc(handle: renderer.Shader_Handle, name: string) -> u32 {
-    shader, ok := hm.get(&state.shaders, handle)
-
-    if !ok {
-        return 0
-    }
-
-    cname := strings.clone_to_cstring(name, context.temp_allocator)
-    block_index := gl.GetUniformBlockIndex(shader.id, cname)
-
-    if block_index == gl.INVALID_INDEX {
-        return 0
-    }
-
-    binding: i32
-    gl.GetActiveUniformBlockiv(shader.id, block_index, gl.UNIFORM_BLOCK_BINDING, &binding)
-
-    return u32(binding)
+    panic("get_shader_uniform_block_binding() is not supported on WebGL")
 }
 
 get_shader_storage_block_binding :: proc(handle: renderer.Shader_Handle, name: string) -> u32 {
-    shader, ok := hm.get(&state.shaders, handle)
-
-    if !ok {
-        return 0
-    }
-
-    cname := strings.clone_to_cstring(name, context.temp_allocator)
-    block_index := gl.GetProgramResourceIndex(shader.id, gl.SHADER_STORAGE_BLOCK, cname)
-
-    if block_index == gl.INVALID_INDEX {
-        return 0
-    }
-
-    props := [1]u32{gl.BUFFER_BINDING}
-    binding: i32
-    gl.GetProgramResourceiv(shader.id, gl.SHADER_STORAGE_BLOCK, block_index, 1, &props[0], 1, nil, &binding)
-
-    return u32(binding)
+    panic("get_shader_storage_block_binding() is not supported on WebGL")
 }

@@ -1,16 +1,16 @@
 package renderer_webgl
 
 import hm "core:container/handle_map"
-import gl "vendor:OpenGL"
+import gl "vendor:wasm/WebGL"
 
 import renderer "../.."
 
 Texture :: struct {
     handle: renderer.Texture_Handle,
-    id: u32,
+    id: gl.Texture,
 }
 
-get_texture_format :: proc(format: renderer.Texture_Format) -> (internal_format: u32, gl_format: u32, type: u32) {
+get_texture_format :: proc(format: renderer.Texture_Format) -> (internal_format: gl.Enum, gl_format: gl.Enum, type: gl.Enum) {
     switch format {
     case .R8:
         return gl.R8, gl.RED, gl.UNSIGNED_BYTE
@@ -38,23 +38,10 @@ get_mip_level_count :: proc(width: i32, height: i32) -> i32 {
     return levels
 }
 
-get_image_access :: proc(access: renderer.Image_Access) -> u32 {
-    switch access {
-    case .Read:
-        return gl.READ_ONLY
-    case .Write:
-        return gl.WRITE_ONLY
-    case .Read_Write:
-        return gl.READ_WRITE
-    case:
-        return 0
-    }
-}
-
 create_texture :: proc() -> renderer.Texture_Handle {
     texture: Texture
 
-    gl.CreateTextures(gl.TEXTURE_2D, 1, &texture.id)
+    texture.id = gl.CreateTexture()
 
     handle, _ := hm.add(&state.textures, texture)
 
@@ -68,7 +55,7 @@ delete_texture :: proc(handle: renderer.Texture_Handle) {
         return
     }
 
-    gl.DeleteTextures(1, &texture.id)
+    gl.DeleteTexture(texture.id)
 
     hm.remove(&state.textures, handle)
 }
@@ -84,14 +71,15 @@ write_texture_data :: proc(handle: renderer.Texture_Handle, width: i32, height: 
 
     levels: i32 = generate_mipmaps ? get_mip_level_count(width, height) : 1
 
-    gl.TextureStorage2D(texture.id, levels, internal_format, width, height)
+    gl.BindTexture(gl.TEXTURE_2D, texture.id)
+    gl.TexStorage2D(gl.TEXTURE_2D, levels, internal_format, width, height)
 
     if len(data) > 0 {
-        gl.TextureSubImage2D(texture.id, 0, 0, 0, width, height, gl_format, type, raw_data(data))
+        gl.TexSubImage2DSlice(gl.TEXTURE_2D, 0, 0, 0, width, height, gl_format, type, data)
     }
 
     if generate_mipmaps {
-        gl.GenerateTextureMipmap(texture.id)
+        gl.GenerateMipmap(gl.TEXTURE_2D)
     }
 }
 
@@ -104,19 +92,12 @@ update_texture_data :: proc(handle: renderer.Texture_Handle, x: i32, y: i32, wid
 
     _, gl_format, type := get_texture_format(format)
 
-    gl.TextureSubImage2D(texture.id, 0, x, y, width, height, gl_format, type, raw_data(data))
+    gl.BindTexture(gl.TEXTURE_2D, texture.id)
+    gl.TexSubImage2DSlice(gl.TEXTURE_2D, 0, x, y, width, height, gl_format, type, data)
 }
 
 get_texture_data :: proc(handle: renderer.Texture_Handle, size: i32, data: rawptr, format: renderer.Texture_Format, mipmap_level: i32) {
-    texture, ok := hm.get(&state.textures, handle)
-
-    if !ok {
-        return
-    }
-
-    _, gl_format, type := get_texture_format(format)
-
-    gl.GetTextureImage(texture.id, mipmap_level, gl_format, type, size, data);
+    panic("get_texture_data() is not supported on WebGL")
 }
 
 generate_texture_mipmap :: proc(handle: renderer.Texture_Handle) {
@@ -126,7 +107,8 @@ generate_texture_mipmap :: proc(handle: renderer.Texture_Handle) {
         return
     }
 
-    gl.GenerateTextureMipmap(texture.id)
+    gl.BindTexture(gl.TEXTURE_2D, texture.id)
+    gl.GenerateMipmap(gl.TEXTURE_2D)
 }
 
 bind_texture :: proc(handle: renderer.Texture_Handle, slot: u32) {
@@ -136,17 +118,10 @@ bind_texture :: proc(handle: renderer.Texture_Handle, slot: u32) {
         return
     }
 
-    gl.BindTextureUnit(slot, texture.id)
+    gl.ActiveTexture(gl.TEXTURE0 + gl.Enum(slot))
+    gl.BindTexture(gl.TEXTURE_2D, texture.id)
 }
 
 bind_image :: proc(handle: renderer.Texture_Handle, unit: u32, access: renderer.Image_Access, format: renderer.Texture_Format) {
-    texture, ok := hm.get(&state.textures, handle)
-
-    if !ok {
-        return
-    }
-
-    internal_format, _, _ := get_texture_format(format)
-
-    gl.BindImageTexture(unit, texture.id, 0, false, 0, get_image_access(access), internal_format)
+    panic("bind_image() is not supported on WebGL")
 }

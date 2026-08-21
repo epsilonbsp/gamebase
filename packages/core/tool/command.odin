@@ -38,7 +38,7 @@ run_script :: proc(script: string) -> bool {
             "./" + SCRIPT_FILENAME
         }
     } else {
-        panic("'run_script' function is not supported on your OS")
+        panic("run_script() is not supported on your OS")
     }
 
     err := os.write_entire_file(SCRIPT_FILENAME, script)

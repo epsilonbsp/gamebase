@@ -4,7 +4,7 @@ import "core:os"
 import "core:strings"
 
 get_vs_install_path :: proc() -> string {
-    assert(ODIN_OS == .Windows, "'get_vs_install_path function' is not supported on your OS")
+    assert(ODIN_OS == .Windows, "get_vs_install_path() is not supported on your OS")
 
     state, stdout, stderr, err := os.process_exec(
         {
@@ -32,7 +32,7 @@ get_vs_install_path :: proc() -> string {
 }
 
 get_vsdevcmd_bat_path :: proc() -> string {
-    assert(ODIN_OS == .Windows, "'get_vsdevcmd_bat_path' function is not supported on your OS")
+    assert(ODIN_OS == .Windows, "get_vsdevcmd_bat_path() is not supported on your OS")
 
     vs_dir_path := get_vs_install_path()
 

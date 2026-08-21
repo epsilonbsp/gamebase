@@ -13,7 +13,7 @@ is_sdl_built :: proc(sdl_dir_path: string) -> bool {
     } else when ODIN_OS == .Linux {
         return false
     } else {
-        panic("'is_sdl_built' function is not supported on your OS")
+        panic("is_sdl_built() is not supported on your OS")
     }
 }
 
@@ -62,12 +62,12 @@ build_sdl :: proc(sdl_dir_path: string, sdl_version: string) -> bool {
 
         return true
     } else {
-        panic("'build_sdl' function is not supported on your OS")
+        panic("build_sdl() is not supported on your OS")
     }
 }
 
 copy_sdl_lib_files :: proc(sdl_dir_path: string, target_dir_path: string) {
-    assert(ODIN_OS == .Windows, "'copy_sdl_lib_files' function is not supported on your OS")
+    assert(ODIN_OS == .Windows, "copy_sdl_lib_files() is not supported on your OS")
 
     os.copy_file(
         join_path(target_dir_path, "SDL3.dll"),
@@ -81,7 +81,7 @@ copy_sdl_lib_files :: proc(sdl_dir_path: string, target_dir_path: string) {
 }
 
 download_sdl_lib_files :: proc(target_dir_path: string) {
-    assert(ODIN_OS == .Windows, "'download_sdl_lib_files' function is not supported on your OS")
+    assert(ODIN_OS == .Windows, "download_sdl_lib_files() is not supported on your OS")
 
     download_file(
         "https://raw.githubusercontent.com/odin-lang/Odin/master/vendor/sdl3/SDL3.dll",

@@ -8,7 +8,7 @@ MSDF_ATLAS_GEN_ZIP_NAME :: "msdf-atlas-gen.zip"
 MSDF_ATLAS_GEN_EXE_NAME :: "msdf-atlas-gen.exe"
 
 generate_font :: proc(bin_dir_path: string, temp_dir_path: string, ttf_url: string, out_dir_path: string, name: string, log: bool = true) -> bool {
-    assert(ODIN_OS == .Windows, "'generate_font' function is not supported on your OS")
+    assert(ODIN_OS == .Windows, "generate_font() is not supported on your OS")
 
     os.make_directory_all(bin_dir_path)
     os.make_directory_all(temp_dir_path)

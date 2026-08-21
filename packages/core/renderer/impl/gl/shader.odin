@@ -193,8 +193,8 @@ set_shader_uniform :: proc(handle: renderer.Shader_Handle, name: string, data: r
     }
 }
 
-dispatch_shader_compute :: proc(group_count_x: u32, group_count_y: u32, group_count_z: u32) {
-    gl.DispatchCompute(group_count_x, group_count_y, group_count_z)
+dispatch_shader_compute :: proc(group_count_x: i32, group_count_y: i32, group_count_z: i32) {
+    gl.DispatchCompute(u32(group_count_x), u32(group_count_y), u32(group_count_z))
     gl.MemoryBarrier(gl.ALL_BARRIER_BITS)
 }
 

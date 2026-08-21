@@ -110,7 +110,7 @@ base_interface :: Buffer_Interface{
 
                 rect, ok := pack_shelf_rect(&shelf_packer, image.width, image.height)
 
-                assert(ok, "ERROR: Failed to pack batch atlas")
+                assert(ok, "failed to pack batch atlas")
 
                 blit_image(&atlas_image, image, rect.x, rect.y)
 

@@ -26,8 +26,10 @@ step :: proc() {
             data := event.data.(platform.Event_Key)
 
             #partial switch data.scancode {
+            case .BACKTICK:
+                platform.set_cursor_is_locked(true)
             case .ESCAPE:
-                platform.set_cursor_is_locked(!platform.get_cursor_is_locked())
+                platform.set_cursor_is_locked(false)
             }
         }
 

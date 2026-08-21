@@ -6,7 +6,7 @@ M_SENSITIVITY :: f32(3)
 M_YAW_SPEED :: f32(0.022)
 M_PITCH_SPEED :: f32(0.022)
 
-PL_NOCLIP_SPEED :: f32(100)
+PL_NOCLIP_SPEED :: f32(50)
 
 Player :: struct {
     position: [3]f32,

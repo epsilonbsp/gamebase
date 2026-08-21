@@ -2,14 +2,14 @@ package imd
 
 import glm "core:math/linalg/glsl"
 
-make_text_vertex_3d :: proc(position: [3]f32, tex_coord: [2]f32, tex_index: i32, color: u32, distance_range: f32) -> Base_Vertex {
+make_text_vertex_3d :: proc(position: [3]f32, tex_coord: [2]f32, tex_index: i32, color: u32, unit_range: [2]f32) -> Base_Vertex {
     return {
         mode = .Text,
         position = position,
         tex_coord = tex_coord,
         tex_index = tex_index,
         color = color,
-        params0 = {distance_range, 0, 0, 0}
+        params0 = {unit_range.x, unit_range.y, 0, 0}
     }
 }
 
@@ -29,7 +29,7 @@ draw_3d_text_p :: proc(position: [3]f32, pivot: [2]f32, basis: Basis, text: stri
     x := f32(0)
     y := text_info.line_height * f32(text_info.line_count - 1) - font.descender * scale + half_leading
 
-    distance_range := font.distance_range
+    unit_range := [2]f32{font.distance_range / f32(font.width), font.distance_range / f32(font.height)}
 
     for char, i in text {
         if char == '\n' {
@@ -67,12 +67,12 @@ draw_3d_text_p :: proc(position: [3]f32, pivot: [2]f32, basis: Basis, text: stri
             point_d := origin + basis.tangent * quad_left + bitangent * quad_top
 
             add_base_vertex(
-                make_text_vertex_3d(point_a, {glyph.uv.left, glyph.uv.bottom}, tex_index, color, distance_range),
-                make_text_vertex_3d(point_b, {glyph.uv.right, glyph.uv.bottom}, tex_index, color, distance_range),
-                make_text_vertex_3d(point_c, {glyph.uv.right, glyph.uv.top}, tex_index, color, distance_range),
-                make_text_vertex_3d(point_a, {glyph.uv.left, glyph.uv.bottom}, tex_index, color, distance_range),
-                make_text_vertex_3d(point_c, {glyph.uv.right, glyph.uv.top}, tex_index, color, distance_range),
-                make_text_vertex_3d(point_d, {glyph.uv.left, glyph.uv.top}, tex_index, color, distance_range)
+                make_text_vertex_3d(point_a, {glyph.uv.left, glyph.uv.bottom}, tex_index, color, unit_range),
+                make_text_vertex_3d(point_b, {glyph.uv.right, glyph.uv.bottom}, tex_index, color, unit_range),
+                make_text_vertex_3d(point_c, {glyph.uv.right, glyph.uv.top}, tex_index, color, unit_range),
+                make_text_vertex_3d(point_a, {glyph.uv.left, glyph.uv.bottom}, tex_index, color, unit_range),
+                make_text_vertex_3d(point_c, {glyph.uv.right, glyph.uv.top}, tex_index, color, unit_range),
+                make_text_vertex_3d(point_d, {glyph.uv.left, glyph.uv.top}, tex_index, color, unit_range),
             )
         }
 

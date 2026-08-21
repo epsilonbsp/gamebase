@@ -18,7 +18,7 @@ float get_median(vec3 rgb) {
 }
 
 float get_screen_px_range() {
-    vec2 unit_range = vec2(v_params0.x) / vec2(textureSize(u_texture[v_tex_index], 0));
+    vec2 unit_range = v_params0.xy;
     vec2 screen_tex_size = vec2(1.0) / fwidth(v_tex_coord);
 
     return max(0.5 * dot(unit_range, screen_tex_size), 1.0);

@@ -60,7 +60,7 @@ base_interface :: Buffer_Interface{
 
             base_drawer.vertex_buffer = renderer.create_buffer(.Vertex, .Stream)
 
-            base_drawer.vertex_spec = renderer.create_vertex_spec({
+            base_drawer.vertex_spec = renderer.create_vertex_spec(base_drawer.default_shader, {
                 {
                     handle = base_drawer.vertex_buffer,
                     layout = {
@@ -155,9 +155,9 @@ base_interface :: Buffer_Interface{
             base_drawer.grid_shader = renderer.load_shader("imd_base_grid")
         }
 
+        init_shaders()
         init_buffers()
         init_textures()
-        init_shaders()
     },
 
     destroy = proc() {

@@ -70,7 +70,7 @@ primitive_interface :: Buffer_Interface{
 
             primitive_drawer.instance_buffer = renderer.create_buffer(.Vertex, .Stream)
 
-            primitive_drawer.vertex_spec = renderer.create_vertex_spec({
+            primitive_drawer.vertex_spec = renderer.create_vertex_spec(primitive_drawer.shader, {
                 {
                     handle = primitive_drawer.instance_buffer,
                     layout = {
@@ -141,9 +141,9 @@ primitive_interface :: Buffer_Interface{
             renderer.set_shader_uniformt(primitive_drawer.shader, "u_texture", i32(0))
         }
 
+        init_shaders()
         init_instance_buffer()
         init_vertex_buffer()
-        init_shaders()
     },
 
     destroy = proc() {

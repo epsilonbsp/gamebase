@@ -14,8 +14,6 @@ get_texture_format :: proc(format: renderer.Texture_Format) -> (internal_format:
     switch format {
     case .R8:
         return gl.R8, gl.RED, gl.UNSIGNED_BYTE
-    case .RGB8:
-        return gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE
     case .RGBA8:
         return gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE
     case .RGBA32F:

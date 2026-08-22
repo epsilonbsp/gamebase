@@ -128,7 +128,6 @@ Texture_Handle :: distinct Handle
 
 Texture_Format :: enum {
     R8,
-    RGB8,
     RGBA8,
     RGBA32F,
 }
@@ -196,7 +195,7 @@ update_buffer_data: proc(handle: Buffer_Handle, offset: int, size: int, data: ra
 bind_uniform_buffer: proc(handle: Buffer_Handle, binding: u32)
 bind_storage_buffer: proc(handle: Buffer_Handle, binding: u32)
 
-create_vertex_spec: proc(vertex_buffer_descs: []Vertex_Buffer_Desc, index_buffer_desc: Index_Buffer_Desc = {}) -> Vertex_Spec_Handle
+create_vertex_spec: proc(shader: Shader_Handle, vertex_buffer_descs: []Vertex_Buffer_Desc, index_buffer_desc: Index_Buffer_Desc = {}) -> Vertex_Spec_Handle
 delete_vertex_spec: proc(handle: Vertex_Spec_Handle)
 
 draw_vertex: proc(handle: Vertex_Spec_Handle, offset: i32, count: i32, mode: Draw_Mode = .Triangle)

@@ -60,7 +60,7 @@ wire_interface :: Buffer_Interface{
 
             wire_drawer.instance_buffer = renderer.create_buffer(.Vertex, .Stream)
 
-            wire_drawer.vertex_spec = renderer.create_vertex_spec({
+            wire_drawer.vertex_spec = renderer.create_vertex_spec(wire_drawer.shader, {
                 {
                     handle = wire_drawer.instance_buffer,
                     layout = {
@@ -127,9 +127,9 @@ wire_interface :: Buffer_Interface{
             renderer.set_shader_uniformt(wire_drawer.shader, "u_texture", i32(0))
         }
 
+        init_shaders()
         init_instance_buffer()
         init_vertex_buffer()
-        init_shaders()
     },
 
     destroy = proc() {

@@ -75,7 +75,7 @@ get_index_size :: proc(type: renderer.Index_Type) -> u32 {
     }
 }
 
-create_vertex_spec :: proc(vertex_buffer_descs: []renderer.Vertex_Buffer_Desc, index_buffer_desc: renderer.Index_Buffer_Desc = {}) -> renderer.Vertex_Spec_Handle {
+create_vertex_spec :: proc(shader: renderer.Shader_Handle, vertex_buffer_descs: []renderer.Vertex_Buffer_Desc, index_buffer_desc: renderer.Index_Buffer_Desc = {}) -> renderer.Vertex_Spec_Handle {
     if len(vertex_buffer_descs) == 0 {
         return {}
     }

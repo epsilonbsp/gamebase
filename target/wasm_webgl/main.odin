@@ -8,6 +8,8 @@ import renderer_webgl "../../packages/core/renderer/impl/webgl"
 import imd "../../packages/core/imd"
 import imd_shaders_webgl "../../packages/core/imd/shaders/webgl"
 
+import imgui "../../packages/core/imgui"
+
 import game "../../source/game"
 
 CANVAS_ID :: "canvas"
@@ -25,6 +27,9 @@ main :: proc() {
 
     imd_shaders_webgl.init()
     imd.init()
+
+    imgui.init()
+    defer imgui.destroy()
 
     game.init()
 }

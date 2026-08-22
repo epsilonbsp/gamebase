@@ -11,6 +11,8 @@ import renderer_gl "../../packages/core/renderer/impl/gl"
 import imd "../../packages/core/imd"
 import imd_shaders_gl "../../packages/core/imd/shaders/gl"
 
+import imgui "../../packages/core/imgui"
+
 import game "../../source/game"
 
 DEV_MODE :: #config(DEV_MODE, false)
@@ -71,6 +73,9 @@ main :: proc() {
     imd_shaders_gl.init()
     imd.init()
     defer imd.destroy()
+
+    imgui.init()
+    defer imgui.destroy()
 
     game.init()
     defer game.destroy()

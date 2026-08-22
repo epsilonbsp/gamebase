@@ -49,9 +49,6 @@ bind_vertex_spec :: proc(vertex_spec: ^Vertex_Spec, mode: renderer.Draw_Mode) {
         }
     }
 
-    // Flushed here rather than in bind_shader(): set_shader_uniform() calls happen after
-    // bind_shader() and before the draw, so this is the last point before the GPU actually
-    // needs the current values.
     flush_current_shader_constants()
 }
 

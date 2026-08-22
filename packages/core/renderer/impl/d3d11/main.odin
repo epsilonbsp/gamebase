@@ -85,10 +85,6 @@ init :: proc(hwnd: win32.HWND, width: i32, height: i32) {
 
     create_back_buffer_views(width, height)
 
-    // GL's glDepthMask defaults to enabled, unlike its other Depth/Blend/Stencil/Cull
-    // toggles which all default to disabled. Nothing in imd ever calls set_depth_write(),
-    // so this has to be set explicitly here to match GL's real default instead of Odin's
-    // zero-value bool default (false), or depth writes stay off for the whole session.
     render_state.depth_write = true
 
     renderer.set_viewport = set_viewport

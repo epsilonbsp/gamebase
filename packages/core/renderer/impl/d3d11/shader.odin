@@ -20,15 +20,6 @@ Constant_Info :: struct {
 Constant_Buffer :: struct {
     id: ^d3d11.IBuffer,
     slot: u32,
-
-    // Holds the full, current contents of the buffer on the CPU side. set_shader_uniform()
-    // only ever writes here; the whole thing is flushed to the GPU in one WRITE_DISCARD map
-    // right before the next draw call. Writing straight to a Map()'d GPU buffer on every
-    // single set_shader_uniform() call (as this used to do, with WRITE_NO_OVERWRITE) is a
-    // race: the same bytes get overwritten multiple times per frame across different draw
-    // commands, and D3D11 doesn't guarantee the GPU has finished reading the previous
-    // command's values before the CPU's next overwrite lands — so a draw call can end up
-    // reading whatever a *later* command already wrote, depending on GPU timing.
     shadow: []u8,
     dirty: bool,
 }
@@ -285,9 +276,6 @@ flush_constant_buffers :: proc(buffers: []Constant_Buffer) {
     }
 }
 
-// Called right before each draw call (not from bind_shader itself), since set_shader_uniform()
-// calls happen after bind_shader() and before the draw — flushing any earlier would just push
-// stale, pre-update values to the GPU.
 flush_current_shader_constants :: proc() {
     shader, ok := hm.get(&state.shaders, state.current_shader)
 

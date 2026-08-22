@@ -112,8 +112,6 @@ get_stencil_op :: proc(op: renderer.Stencil_Op) -> d3d11.STENCIL_OP {
         return .ZERO
     case .Replace:
         return .REPLACE
-    // D3D11 names are the reverse of GL's here: GL's INCR/DECR clamp (== D3D's *_SAT),
-    // GL's INCR_WRAP/DECR_WRAP wrap (== D3D's plain INCR/DECR).
     case .Increment:
         return .INCR_SAT
     case .Increment_Wrap:

@@ -27,26 +27,24 @@ run_odin :: proc(source_dir_path: string, exe_path: string, is_debug: bool = fal
     command: [dynamic]string
     defer delete(command)
 
-    if is_debug {
-        append(&command,
-            "odin",
-            "run",
-            source_dir_path,
-            tool.odin_flag("out", exe_path),
-            tool.odin_flag("debug"),
-            tool.odin_flag_define("DEV_MODE", "true")
-        )
-    } else {
-        append(&command,
-            "odin",
-            "run",
-            source_dir_path,
-            tool.odin_flag("out", exe_path),
-        )
+    append(&command,
+        "odin",
+        "run",
+        source_dir_path,
+        tool.odin_flag("out", exe_path),
+    )
 
-        when ODIN_OS == .Windows {
+    when ODIN_OS == .Windows {
+        if !is_debug {
             append(&command, tool.odin_flag("subsystem", "windows"))
         }
+    }
+
+    if is_debug {
+        append(&command,
+            tool.odin_flag("debug"),
+            tool.odin_flag_define("DEV_MODE", "true"),
+        )
     }
 
     tool.run_command(..command[:])
@@ -56,26 +54,24 @@ build_odin :: proc(source_dir_path: string, exe_path: string, is_debug: bool = f
     command: [dynamic]string
     defer delete(command)
 
-    if is_debug {
-        append(&command,
-            "odin",
-            "build",
-            source_dir_path,
-            tool.odin_flag("out", exe_path),
-            tool.odin_flag("debug"),
-            tool.odin_flag_define("DEV_MODE", "true")
-        )
-    } else {
-        append(&command,
-            "odin",
-            "build",
-            source_dir_path,
-            tool.odin_flag("out", exe_path),
-        )
+    append(&command,
+        "odin",
+        "build",
+        source_dir_path,
+        tool.odin_flag("out", exe_path),
+    )
 
-        when ODIN_OS == .Windows {
+    when ODIN_OS == .Windows {
+        if !is_debug {
             append(&command, tool.odin_flag("subsystem", "windows"))
         }
+    }
+
+    if is_debug {
+        append(&command,
+            tool.odin_flag("debug"),
+            tool.odin_flag_define("DEV_MODE", "true"),
+        )
     }
 
     tool.run_command(..command[:])
@@ -86,14 +82,26 @@ build_wasm :: proc(source_dir_path: string, output_dir_path: string, is_debug: b
     os.copy_file(tool.join_path(output_dir_path, "index.js"), tool.join_path(source_dir_path, "index.js"))
     os.copy_file(tool.join_path(output_dir_path, "odin.js"), tool.join_path(ODIN_ROOT, "core", "sys", "wasm", "js", "odin.js"))
 
-    tool.run_command(
+    command: [dynamic]string
+    defer delete(command)
+
+    append(&command,
         "odin",
         "build",
         source_dir_path,
-        tool.odin_flag("target", "js_wasm32"),
         tool.odin_flag("out", tool.join_path(output_dir_path, tool.join_filename(EXE_BASE, "wasm"))),
+        tool.odin_flag("target", "js_wasm32"),
         tool.odin_flag("o", "size"),
     )
+
+    if is_debug {
+        append(&command,
+            tool.odin_flag("debug"),
+            tool.odin_flag_define("DEV_MODE", "true")
+        )
+    }
+
+    tool.run_command(..command[:])
 }
 
 validate_target :: proc(target: string) -> bool {
@@ -181,17 +189,6 @@ main :: proc() {
         run_target(target, true)
     case "build-debug":
         build_target(target, true)
-
-    case "test":
-        test_name := tool.get_cli_arg(1)
-
-        if test_name == "" {
-            fmt.println("ERROR: Usage: test <test_name>")
-
-            return
-        }
-
-        run_odin(tool.join_path(TEST_DIR_PATH, test_name), get_target_exe_path(target, test_name), true)
 
     case "build-sdl":
         if ODIN_OS != .Windows && ODIN_OS != .Linux {

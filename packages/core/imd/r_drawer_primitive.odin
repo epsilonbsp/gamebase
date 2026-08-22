@@ -68,7 +68,7 @@ primitive_interface :: Buffer_Interface{
         init_instance_buffer :: proc() {
             primitive_drawer.instances = make([dynamic]Primitive_Instance, 0, PRIMITIVE_INSTANCE_CAP)
 
-            primitive_drawer.instance_buffer = renderer.create_buffer()
+            primitive_drawer.instance_buffer = renderer.create_buffer(.Vertex, .Stream)
 
             primitive_drawer.vertex_spec = renderer.create_vertex_spec({
                 {
@@ -164,7 +164,7 @@ primitive_interface :: Buffer_Interface{
             return
         }
 
-        renderer.write_buffer_data(primitive_drawer.instance_buffer, len(primitive_drawer.instances) * size_of(Primitive_Instance), raw_data(primitive_drawer.instances), .Stream)
+        renderer.write_buffer_data(primitive_drawer.instance_buffer, len(primitive_drawer.instances) * size_of(Primitive_Instance), raw_data(primitive_drawer.instances))
     },
 
     draw = proc(command: Command) {

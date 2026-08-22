@@ -58,7 +58,7 @@ base_interface :: Buffer_Interface{
         init_buffers :: proc() {
             base_drawer.vertices = make([dynamic]Base_Vertex, 0, BASE_VERTEX_CAP)
 
-            base_drawer.vertex_buffer = renderer.create_buffer()
+            base_drawer.vertex_buffer = renderer.create_buffer(.Vertex, .Stream)
 
             base_drawer.vertex_spec = renderer.create_vertex_spec({
                 {
@@ -178,7 +178,7 @@ base_interface :: Buffer_Interface{
             return
         }
 
-        renderer.write_buffer_data(base_drawer.vertex_buffer, len(base_drawer.vertices) * size_of(Base_Vertex), raw_data(base_drawer.vertices), .Stream)
+        renderer.write_buffer_data(base_drawer.vertex_buffer, len(base_drawer.vertices) * size_of(Base_Vertex), raw_data(base_drawer.vertices))
     },
 
     draw = proc(command: Command) {

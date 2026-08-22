@@ -53,6 +53,13 @@ Blend_Mode :: enum {
 
 Buffer_Handle :: distinct Handle
 
+Buffer_Type :: enum {
+    Vertex,
+    Index,
+    Uniform,
+    Storage,
+}
+
 Buffer_Usage :: enum {
     Static,
     Dynamic,
@@ -182,9 +189,9 @@ set_depth_write: proc(enabled: bool)
 
 set_blend_mode: proc(mode: Blend_Mode)
 
-create_buffer: proc() -> Buffer_Handle
+create_buffer: proc(type: Buffer_Type, usage: Buffer_Usage, size: i32 = 0, data: rawptr = nil) -> Buffer_Handle
 delete_buffer: proc(handle: Buffer_Handle)
-write_buffer_data: proc(handle: Buffer_Handle, size: int, data: rawptr, usage: Buffer_Usage)
+write_buffer_data: proc(handle: Buffer_Handle, size: int, data: rawptr)
 update_buffer_data: proc(handle: Buffer_Handle, offset: int, size: int, data: rawptr)
 bind_uniform_buffer: proc(handle: Buffer_Handle, binding: u32)
 bind_storage_buffer: proc(handle: Buffer_Handle, binding: u32)

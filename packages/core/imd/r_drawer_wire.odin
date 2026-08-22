@@ -58,7 +58,7 @@ wire_interface :: Buffer_Interface{
         init_instance_buffer :: proc() {
             wire_drawer.instances = make([dynamic]Wire_Instance, 0, WIRE_INSTANCE_CAP)
 
-            wire_drawer.instance_buffer = renderer.create_buffer()
+            wire_drawer.instance_buffer = renderer.create_buffer(.Vertex, .Stream)
 
             wire_drawer.vertex_spec = renderer.create_vertex_spec({
                 {
@@ -151,7 +151,7 @@ wire_interface :: Buffer_Interface{
             return
         }
 
-        renderer.write_buffer_data(wire_drawer.instance_buffer, len(wire_drawer.instances) * size_of(Wire_Instance), raw_data(wire_drawer.instances), .Stream)
+        renderer.write_buffer_data(wire_drawer.instance_buffer, len(wire_drawer.instances) * size_of(Wire_Instance), raw_data(wire_drawer.instances))
     },
 
     draw = proc(command: Command) {

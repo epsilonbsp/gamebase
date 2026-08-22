@@ -106,7 +106,7 @@ build_wasm :: proc(source_dir_path: string, output_dir_path: string, is_debug: b
 
 validate_target :: proc(target: string) -> bool {
     switch target {
-    case "sdl_gl", "wasm_webgl":
+    case "sdl_gl", "sdl_d3d11", "wasm_webgl":
         return true
     }
 
@@ -139,7 +139,7 @@ run_target :: proc(target: string, is_debug: bool = false) {
     }
 
     switch target {
-    case "sdl_gl":
+    case "sdl_gl", "sdl_d3d11":
         run_odin(get_target_source_dir_path(target), get_target_exe_path(target, EXE_BASE), is_debug)
     case:
         fmt.printfln("ERROR: '%s' target cannot be run", target)
@@ -154,7 +154,7 @@ build_target :: proc(target: string, is_debug: bool = false) {
     }
 
     switch target {
-    case "sdl_gl":
+    case "sdl_gl", "sdl_d3d11":
         build_odin(get_target_source_dir_path(target), get_target_exe_path(target, EXE_BASE), is_debug)
     case "wasm_webgl":
         build_wasm(get_target_source_dir_path(target), get_target_output_dir_path(target))

@@ -193,11 +193,6 @@ set_shader_uniform :: proc(handle: renderer.Shader_Handle, name: string, data: r
     }
 }
 
-dispatch_shader_compute :: proc(group_count_x: i32, group_count_y: i32, group_count_z: i32) {
-    gl.DispatchCompute(u32(group_count_x), u32(group_count_y), u32(group_count_z))
-    gl.MemoryBarrier(gl.ALL_BARRIER_BITS)
-}
-
 get_shader_uniform_block_binding :: proc(handle: renderer.Shader_Handle, name: string) -> u32 {
     shader, ok := hm.get(&state.shaders, handle)
 
@@ -237,4 +232,9 @@ get_shader_storage_block_binding :: proc(handle: renderer.Shader_Handle, name: s
     gl.GetProgramResourceiv(shader.id, gl.SHADER_STORAGE_BLOCK, block_index, 1, &props[0], 1, nil, &binding)
 
     return u32(binding)
+}
+
+dispatch_shader_compute :: proc(group_count_x: i32, group_count_y: i32, group_count_z: i32) {
+    gl.DispatchCompute(u32(group_count_x), u32(group_count_y), u32(group_count_z))
+    gl.MemoryBarrier(gl.ALL_BARRIER_BITS)
 }

@@ -29,14 +29,16 @@ get_vertex_attribute_type :: proc(type: renderer.Vertex_Attribute_Type) -> gl.En
 
 get_vertex_attribute_size :: proc(type: renderer.Vertex_Attribute_Type) -> int {
     switch type {
-    case .Int, .Uint, .Float, .Double:
+    case .Int, .Uint, .Float:
         return 1
-    case .Int_Vec2, .Uint_Vec2, .Float_Vec2, .Double_Vec2:
+    case .Int_Vec2, .Uint_Vec2, .Float_Vec2:
         return 2
-    case .Int_Vec3, .Uint_Vec3, .Float_Vec3, .Double_Vec3:
+    case .Int_Vec3, .Uint_Vec3, .Float_Vec3:
         return 3
-    case .Int_Vec4, .Uint_Vec4, .Float_Vec4, .Double_Vec4:
+    case .Int_Vec4, .Uint_Vec4, .Float_Vec4:
         return 4
+    case .Double, .Double_Vec2, .Double_Vec3, .Double_Vec4:
+        panic("double precision vertex attributes are not supported on WebGL")
     case:
         return 0
     }

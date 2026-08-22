@@ -71,9 +71,9 @@ init :: proc() {
     renderer.unload_shader = unload_shader
     renderer.bind_shader = bind_shader
     renderer.set_shader_uniform = set_shader_uniform
-    renderer.dispatch_shader_compute = dispatch_shader_compute
     renderer.get_shader_uniform_block_binding = get_shader_uniform_block_binding
     renderer.get_shader_storage_block_binding = get_shader_storage_block_binding
+    renderer.dispatch_shader_compute = dispatch_shader_compute
 }
 
 destroy :: proc() {

@@ -220,9 +220,9 @@ load_shader: proc(key: string) -> Shader_Handle
 unload_shader: proc(handle: Shader_Handle)
 bind_shader: proc(handle: Shader_Handle)
 set_shader_uniform: proc(handle: Shader_Handle, name: string, data: rawptr)
-dispatch_shader_compute: proc(group_count_x: i32, group_count_y: i32, group_count_z: i32)
 get_shader_uniform_block_binding: proc(handle: Shader_Handle, name: string) -> u32
 get_shader_storage_block_binding: proc(handle: Shader_Handle, name: string) -> u32
+dispatch_shader_compute: proc(group_count_x: i32, group_count_y: i32, group_count_z: i32)
 
 set_shader_uniformt :: proc(handle: Shader_Handle, name: string, data: $T) {
     data := data

@@ -68,8 +68,14 @@ load_shader_from_spec :: proc(spec: renderer.Shader_Spec) -> (program: gl.Progra
         }
     }
 
-    if vs_source == "" || fs_source == "" {
-        fmt.println("ERROR: shader spec is missing a vertex or fragment source")
+    if vs_source == "" {
+        fmt.println("ERROR: shader spec is missing a vertex source")
+
+        return {}, false
+    }
+
+    if fs_source == "" {
+        fmt.println("ERROR: shader spec is missing a fragment source")
 
         return {}, false
     }
@@ -181,14 +187,29 @@ set_shader_uniform :: proc(handle: renderer.Shader_Handle, name: string, data: r
     }
 }
 
-dispatch_shader_compute :: proc(group_count_x: i32, group_count_y: i32, group_count_z: i32) {
-    panic("dispatch_shader_compute() is not supported on WebGL")
-}
-
 get_shader_uniform_block_binding :: proc(handle: renderer.Shader_Handle, name: string) -> u32 {
-    panic("get_shader_uniform_block_binding() is not supported on WebGL")
+    shader, ok := hm.get(&state.shaders, handle)
+
+    if !ok {
+        return 0
+    }
+
+    block_index := gl.GetUniformBlockIndex(shader.id, name)
+
+    if block_index < 0 {
+        return 0
+    }
+
+    binding: i32
+    gl.GetActiveUniformBlockParameter(shader.id, block_index, gl.UNIFORM_BLOCK_BINDING, &binding)
+
+    return u32(binding)
 }
 
 get_shader_storage_block_binding :: proc(handle: renderer.Shader_Handle, name: string) -> u32 {
     panic("get_shader_storage_block_binding() is not supported on WebGL")
+}
+
+dispatch_shader_compute :: proc(group_count_x: i32, group_count_y: i32, group_count_z: i32) {
+    panic("dispatch_shader_compute() is not supported on WebGL")
 }

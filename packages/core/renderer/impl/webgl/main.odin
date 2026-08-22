@@ -4,9 +4,6 @@ import hm "core:container/handle_map"
 
 import renderer "../.."
 
-GL_VERSION_MAJOR :: 4
-GL_VERSION_MINOR :: 6
-
 state: struct {
     buffers: hm.Dynamic_Handle_Map(Buffer, renderer.Buffer_Handle),
     vertex_specs: hm.Dynamic_Handle_Map(Vertex_Spec, renderer.Vertex_Spec_Handle),
@@ -71,9 +68,9 @@ init :: proc() {
     renderer.unload_shader = unload_shader
     renderer.bind_shader = bind_shader
     renderer.set_shader_uniform = set_shader_uniform
-    renderer.dispatch_shader_compute = dispatch_shader_compute
     renderer.get_shader_uniform_block_binding = get_shader_uniform_block_binding
     renderer.get_shader_storage_block_binding = get_shader_storage_block_binding
+    renderer.dispatch_shader_compute = dispatch_shader_compute
 }
 
 destroy :: proc() {

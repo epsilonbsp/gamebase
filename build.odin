@@ -14,13 +14,13 @@ main :: proc() {
 
     switch command {
     case "run":
-        tool.run_target(target, EXE_BASE)
+        tool.run_target_cmd(target, EXE_BASE)
     case "run-dev":
-        tool.run_target(target, EXE_BASE, true)
+        tool.run_target_cmd(target, EXE_BASE, true)
     case "build":
-        tool.build_target(target, EXE_BASE)
+        tool.build_target_cmd(target, EXE_BASE)
     case "build-dev":
-        tool.build_target(target, EXE_BASE , true)
+        tool.build_target_cmd(target, EXE_BASE , true)
     case:
         tool.handle_cmd()
     }

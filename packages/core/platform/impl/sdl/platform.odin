@@ -21,6 +21,16 @@ get_window_size :: proc() -> [2]i32 {
     return state.window_size
 }
 
+get_window_is_fullscreen :: proc() -> bool {
+     return state.window_is_fullscreen
+}
+
+set_window_is_fullscreen :: proc(is_fullscreen: bool) -> bool {
+    state.window_is_fullscreen = is_fullscreen
+
+    return sdl.SetWindowFullscreen(state.window, is_fullscreen)
+}
+
 set_window_size :: proc(size: [2]i32) -> bool {
     return sdl.SetWindowSize(state.window, size.x, size.y)
 }

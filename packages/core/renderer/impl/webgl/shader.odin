@@ -31,10 +31,6 @@ get_uniforms_from_program :: proc(program: gl.Program) -> map[string]Uniform_Inf
         info := gl.GetActiveUniform(program, u32(i), name_buf[:])
         name := info.name
 
-        if strings.has_suffix(name, "[0]") {
-            name = name[:len(name) - 3]
-        }
-
         location := gl.GetUniformLocation(program, name)
 
         if location < 0 {

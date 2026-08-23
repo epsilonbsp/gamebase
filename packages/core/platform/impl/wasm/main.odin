@@ -79,6 +79,8 @@ init :: proc() {
     platform.set_window_is_quit = set_window_is_quit
     platform.get_window_size = get_window_size
     platform.set_window_size = set_window_size
+    platform.get_window_is_fullscreen = get_window_is_fullscreen
+    platform.set_window_is_fullscreen = set_window_is_fullscreen
 
     platform.get_ticks = get_ticks
     platform.get_delta_time = get_delta_time

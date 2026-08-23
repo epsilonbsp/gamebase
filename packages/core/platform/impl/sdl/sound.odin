@@ -4,6 +4,7 @@ import "base:runtime"
 import c "core:c"
 import hm "core:container/handle_map"
 import "core:fmt"
+import "core:os"
 import "core:strings"
 import sdl "vendor:sdl3"
 
@@ -17,14 +18,17 @@ Sound :: struct {
 }
 
 load_sound :: proc(path: string) -> platform.Sound_Handle {
-    cpath := strings.clone_to_cstring(path, context.allocator)
+    full_path, _ := os.join_path({get_content_dir_path(), path}, context.allocator)
+    defer delete(full_path)
+
+    cpath := strings.clone_to_cstring(full_path, context.allocator)
     defer delete(cpath)
 
     sound: Sound
     spec: sdl.AudioSpec
 
     if !sdl.LoadWAV(cpath, &spec, &sound.buffer, &sound.length) {
-        fmt.printfln("ERROR: Failed to load sound file '%s'", path)
+        fmt.printfln("ERROR: Failed to load sound file '%s'", full_path)
         fmt.printfln("SDL ERROR: %s", sdl.GetError())
 
         return {}
@@ -33,7 +37,7 @@ load_sound :: proc(path: string) -> platform.Sound_Handle {
     sound.stream = sdl.OpenAudioDeviceStream(sdl.AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, nil, nil)
 
     if sound.stream == nil {
-        fmt.printfln("ERROR: Failed to open audio stream for '%s'", path)
+        fmt.printfln("ERROR: Failed to open audio stream for '%s'", full_path)
         fmt.printfln("SDL ERROR: %s", sdl.GetError())
 
         return {}

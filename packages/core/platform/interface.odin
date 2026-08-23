@@ -244,6 +244,8 @@ get_window_is_quit: proc() -> bool
 set_window_is_quit: proc(is_quit: bool)
 get_window_size: proc() -> [2]i32
 set_window_size: proc(size: [2]i32) -> bool
+get_window_is_fullscreen: proc() -> bool
+set_window_is_fullscreen: proc(is_fullscreen: bool) -> bool
 
 get_ticks: proc() -> u64
 get_delta_time: proc() -> f32
@@ -272,3 +274,143 @@ set_effect_volume: proc(volume: f32)
 play_music: proc(handle: Sound_Handle)
 stop_music: proc()
 set_music_volume: proc(volume: f32)
+
+get_scancode_name :: proc(scancode: Scancode) -> string {
+    switch scancode {
+    case .A: return "A"
+    case .B: return "B"
+    case .C: return "C"
+    case .D: return "D"
+    case .E: return "E"
+    case .F: return "F"
+    case .G: return "G"
+    case .H: return "H"
+    case .I: return "I"
+    case .J: return "J"
+    case .K: return "K"
+    case .L: return "L"
+    case .M: return "M"
+    case .N: return "N"
+    case .O: return "O"
+    case .P: return "P"
+    case .Q: return "Q"
+    case .R: return "R"
+    case .S: return "S"
+    case .T: return "T"
+    case .U: return "U"
+    case .V: return "V"
+    case .W: return "W"
+    case .X: return "X"
+    case .Y: return "Y"
+    case .Z: return "Z"
+
+    case ._1: return "1"
+    case ._2: return "2"
+    case ._3: return "3"
+    case ._4: return "4"
+    case ._5: return "5"
+    case ._6: return "6"
+    case ._7: return "7"
+    case ._8: return "8"
+    case ._9: return "9"
+    case ._0: return "0"
+
+    case .RETURN: return "Return"
+    case .ESCAPE: return "Escape"
+    case .BACKSPACE: return "Backspace"
+    case .TAB: return "Tab"
+    case .SPACE: return "Space"
+
+    case .MINUS: return "Minus"
+    case .EQUALS: return "Equals"
+    case .LEFT_BRACKET: return "Left Bracket"
+    case .RIGHT_BRACKET: return "Right Bracket"
+    case .BACKSLASH: return "Backslash"
+    case .SEMICOLON: return "Semicolon"
+    case .APOSTROPHE: return "Apostrophe"
+    case .BACKTICK: return "Backtick"
+    case .COMMA: return "Comma"
+    case .PERIOD: return "Period"
+    case .SLASH: return "Slash"
+
+    case .CAPS_LOCK: return "Caps Lock"
+
+    case .F1: return "F1"
+    case .F2: return "F2"
+    case .F3: return "F3"
+    case .F4: return "F4"
+    case .F5: return "F5"
+    case .F6: return "F6"
+    case .F7: return "F7"
+    case .F8: return "F8"
+    case .F9: return "F9"
+    case .F10: return "F10"
+    case .F11: return "F11"
+    case .F12: return "F12"
+
+    case .PRINT_SCREEN: return "Print Screen"
+    case .SCROLL_LOCK: return "Scroll Lock"
+    case .PAUSE: return "Pause"
+    case .INSERT: return "Insert"
+    case .HOME: return "Home"
+    case .PAGE_UP: return "Page Up"
+    case .DELETE: return "Delete"
+    case .END: return "End"
+    case .PAGE_DOWN: return "Page Down"
+
+    case .RIGHT_ARROW: return "Right Arrow"
+    case .LEFT_ARROW: return "Left Arrow"
+    case .DOWN_ARROW: return "Down Arrow"
+    case .UP_ARROW: return "Up Arrow"
+
+    case .NUM_LOCK: return "Num Lock"
+
+    case .KP_DIVIDE: return "Keypad /"
+    case .KP_MULTIPLY: return "Keypad *"
+    case .KP_MINUS: return "Keypad -"
+    case .KP_PLUS: return "Keypad +"
+    case .KP_ENTER: return "Keypad Enter"
+
+    case .KP_1: return "Keypad 1"
+    case .KP_2: return "Keypad 2"
+    case .KP_3: return "Keypad 3"
+    case .KP_4: return "Keypad 4"
+    case .KP_5: return "Keypad 5"
+    case .KP_6: return "Keypad 6"
+    case .KP_7: return "Keypad 7"
+    case .KP_8: return "Keypad 8"
+    case .KP_9: return "Keypad 9"
+    case .KP_0: return "Keypad 0"
+
+    case .KP_PERIOD: return "Keypad ."
+    case .KP_EQUALS: return "Keypad ="
+
+    case .F13: return "F13"
+    case .F14: return "F14"
+    case .F15: return "F15"
+    case .F16: return "F16"
+    case .F17: return "F17"
+    case .F18: return "F18"
+    case .F19: return "F19"
+    case .F20: return "F20"
+    case .F21: return "F21"
+    case .F22: return "F22"
+    case .F23: return "F23"
+    case .F24: return "F24"
+
+    case .KP_TAB: return "Keypad Tab"
+    case .KP_BACKSPACE: return "Keypad Backspace"
+
+    case .LEFT_CTRL: return "Left Ctrl"
+    case .LEFT_SHIFT: return "Left Shift"
+    case .LEFT_ALT: return "Left Alt"
+    case .LEFT_GUI: return "Left GUI"
+    case .RIGHT_CTRL: return "Right Ctrl"
+    case .RIGHT_SHIFT: return "Right Shift"
+    case .RIGHT_ALT: return "Right Alt"
+    case .RIGHT_GUI: return "Right GUI"
+
+    case .NONE: fallthrough
+    case: return "None"
+    }
+}

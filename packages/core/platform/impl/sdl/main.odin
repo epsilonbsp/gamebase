@@ -13,6 +13,7 @@ state: struct {
     window_is_focused: bool,
     window_is_quit: bool,
     window_size: [2]i32,
+    window_is_fullscreen: bool,
 
     current_ticks: u64,
     last_ticks: u64,
@@ -75,6 +76,8 @@ init :: proc(window: ^sdl.Window) {
     platform.set_window_is_quit = set_window_is_quit
     platform.get_window_size = get_window_size
     platform.set_window_size = set_window_size
+    platform.get_window_is_fullscreen = get_window_is_fullscreen
+    platform.set_window_is_fullscreen = set_window_is_fullscreen
 
     platform.get_ticks = get_ticks
     platform.get_delta_time = get_delta_time

@@ -32,6 +32,14 @@ set_window_size :: proc(size: [2]i32) -> bool {
     return false
 }
 
+get_window_is_fullscreen :: proc() -> bool {
+     return false
+}
+
+set_window_is_fullscreen :: proc(is_fullscreen: bool) -> bool {
+    return false
+}
+
 get_ticks :: proc() -> u64 {
     return state.current_ticks
 }

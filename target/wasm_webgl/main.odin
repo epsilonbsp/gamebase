@@ -29,7 +29,6 @@ main :: proc() {
     imd.init()
 
     imgui.init()
-    defer imgui.destroy()
 
     game.init()
 }

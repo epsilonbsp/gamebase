@@ -2,13 +2,9 @@ package main
 
 import gl "vendor:wasm/WebGL"
 
+import imd_shaders_webgl "../../packages/core/imd/shaders/webgl"
 import platform_wasm "../../packages/core/platform/impl/wasm"
 import renderer_webgl "../../packages/core/renderer/impl/webgl"
-
-import imd "../../packages/core/imd"
-import imd_shaders_webgl "../../packages/core/imd/shaders/webgl"
-
-import imgui "../../packages/core/imgui"
 
 import game "../../source/game"
 
@@ -26,16 +22,13 @@ main :: proc() {
     renderer_webgl.init()
 
     imd_shaders_webgl.init()
-    imd.init()
-
-    imgui.init()
 
     game.init()
 }
 
 @(export)
-step :: proc(dt: f32) -> bool {
-    platform_wasm.update(dt)
+step :: proc(delta_time: f32) -> bool {
+    platform_wasm.update(delta_time)
 
     game.step()
 

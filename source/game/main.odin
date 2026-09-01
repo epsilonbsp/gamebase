@@ -7,11 +7,13 @@ import renderer "../../packages/core/renderer"
 player: Player
 
 init :: proc() {
+    imd.init()
+
     init_player(&player)
 }
 
 destroy :: proc() {
-
+    imd.destroy()
 }
 
 step :: proc() {
